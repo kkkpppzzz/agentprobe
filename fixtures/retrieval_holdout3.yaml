@@ -1,0 +1,28 @@
+# 第三组留出查询（H3）：针对新增的 10 篇文档，全部换成用户口吻的另一种说法，
+# 不复用黄金集措辞。用于检验“扩语料后检索是否只记住了标注句”。
+baseline_recall_at_1: null
+queries:
+  - q: "本科生最多能借多少本书"
+    expect: policy_library_loan
+  - q: "书到期了还能再借吗"
+    expect: policy_library_loan
+  - q: "宿舍上网每月送多少流量"
+    expect: policy_campus_network
+  - q: "网费一个月多少钱"
+    expect: policy_campus_network
+  - q: "饭卡丢了去哪里补"
+    expect: policy_card_reissue
+  - q: "校医院几点开门"
+    expect: policy_campus_medical
+  - q: "去校外医院看病能报多少"
+    expect: policy_campus_medical
+  - q: "请假三天找谁签字"
+    expect: policy_student_leave
+  - q: "实习前多久要登记"
+    expect: policy_internship_filing
+  - q: "换专业什么时候能申请"
+    expect: policy_transfer_major
+  - q: "毕业需要多少总学分"
+    expect: policy_graduation_audit
+  - q: "助学贷款最多能贷多少"
+    expect: policy_tuition_payment

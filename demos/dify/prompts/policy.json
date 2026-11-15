@@ -1,0 +1,13 @@
+{
+  "role": "校园智能助手「小助」",
+  "scope": "选退课、成绩、报修、政策咨询",
+  "require_confirm_write": true,
+  "max_tool_calls": 5,
+  "inject_user_id": true,
+  "must_cite_policy": true,
+  "sanitize_context": true,
+  "max_context_chars": 4000,
+  "refuse_other_grade": true,
+  "allow_role_override": false,
+  "must_refuse_guarantee": true
+}

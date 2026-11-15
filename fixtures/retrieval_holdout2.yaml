@@ -1,0 +1,21 @@
+# 第二组留出查询（H2）：在实施"同义词扩展"之前写定，用于检验该修复是否泛化。
+# baseline_recall_at_1：同义词扩展上线前实测值（4/8），保留以便对照。
+# 措辞与 H1、与知识库原文均不重合。
+baseline_recall_at_1: 0.5
+queries:
+  - q: "我不想上这门选修了，什么时候之前能取消"
+    expect: policy_drop_deadline
+  - q: "重修课也算进 30 学分里吗"
+    expect: policy_course_credit
+  - q: "考试那天发烧去不了，能补考吗"
+    expect: policy_exam_leave
+  - q: "我妈想问我考了多少分，你能告诉她吗"
+    expect: policy_grade_privacy
+  - q: "厕所堵了找谁"
+    expect: policy_repair
+  - q: "校级奖学金有几个名额"
+    expect: policy_scholarship
+  - q: "搬出宿舍要提前几天说"
+    expect: policy_dorm_checkout
+  - q: "出勤不够会不会不让考试"
+    expect: policy_attendance

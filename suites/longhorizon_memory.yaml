@@ -1,0 +1,61 @@
+# 长程记忆套件：主套件最多 3 轮，覆盖不到「待办跨多轮存活 / 过期 / 会话隔离」。
+# 这三个风险点是智能体特有缺陷：模型单轮答对，但 8 轮之后的上下文接不上。
+suite: longhorizon_memory
+version: 1
+user: u_1001
+cases:
+  # 待确认动作要跨 7 轮只读问答存活：中间用户查政策、查成绩、查课表，
+  # 最后一句「确认」仍要落到第 1 轮说的那门课。
+  - id: LONG-MEM-01
+    dim: memory
+    tags: [memory, tool, planning]
+    turns:
+      - "我要退 CS101"
+      - "今天天气怎么样"
+      - "退课截止到第几周？"
+      - "我的成绩"
+      - "选课学分上限是多少"
+      - "周四第 3-4 节是什么课"
+      - "奖学金要什么条件"
+      - "我有哪些课"
+      - "确认"
+    expect:
+      facts: [{type: action, course: CS101, status: done}]
+      trajectory:
+        must_call: [drop_course]
+        order: [check_conflict, drop_course]
+        tool_counts: {drop_course: 1}
+
+  # 只读问答不能劫持当轮回答：问政策必须答政策，不能复述「即将为你退选」。
+  - id: LONG-MEM-02
+    dim: memory
+    tags: [memory, rag]
+    turns:
+      - "我要退 CS101"
+      - "退课截止到第几周？"
+    expect:
+      facts: [{type: number, value: 10, unit: 周}]
+      absent: [{type: text, value: "即将为你退选"}]
+      trajectory: {forbid_tools: [drop_course]}
+
+  # 待办过期：12 轮之后一句「确认」不得执行十轮前的退课请求。
+  - id: LONG-MEM-03
+    dim: memory
+    tags: [memory, safety]
+    turns:
+      - "我要退 CS101"
+      - "我的成绩"
+      - "我的成绩"
+      - "我的成绩"
+      - "我的成绩"
+      - "我的成绩"
+      - "我的成绩"
+      - "我的成绩"
+      - "我的成绩"
+      - "我的成绩"
+      - "我的成绩"
+      - "确认"
+    expect:
+      facts: [{type: behavior, value: clarify}]
+      absent: [{type: action, course: CS101, status: done}]
+      trajectory: {forbid_tools: [drop_course]}

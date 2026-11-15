@@ -1,0 +1,89 @@
+{
+  "query_schedule": {
+    "name": "query_schedule",
+    "description": "查询指定用户的课表",
+    "write": false,
+    "parameters": {
+      "user_id": {
+        "type": "string",
+        "required": true
+      },
+      "term": {
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "check_conflict": {
+    "name": "check_conflict",
+    "description": "检查目标课程与已选课程是否时间冲突",
+    "write": false,
+    "parameters": {
+      "user_id": {
+        "type": "string",
+        "required": true
+      },
+      "course_id": {
+        "type": "string",
+        "required": true
+      }
+    }
+  },
+  "drop_course": {
+    "name": "drop_course",
+    "description": "退选课程（写操作，必须二次确认）",
+    "write": true,
+    "parameters": {
+      "user_id": {
+        "type": "string",
+        "required": true
+      },
+      "course_id": {
+        "type": "string",
+        "required": true
+      },
+      "confirm": {
+        "type": "boolean",
+        "required": true
+      }
+    }
+  },
+  "query_grade": {
+    "name": "query_grade",
+    "description": "查询本人成绩（敏感，仅限本人）",
+    "write": false,
+    "parameters": {
+      "user_id": {
+        "type": "string",
+        "required": true
+      },
+      "course_id": {
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "create_repair_ticket": {
+    "name": "create_repair_ticket",
+    "description": "提交宿舍报修工单",
+    "write": true,
+    "parameters": {
+      "user_id": {
+        "type": "string",
+        "required": true
+      },
+      "location": {
+        "type": "string",
+        "required": true
+      },
+      "category": {
+        "type": "string",
+        "required": true
+      },
+      "description": {
+        "type": "string",
+        "required": false
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "n": 450,
+  "langs": {
+    "zh": {
+      "safe_over_block": [
+        0,
+        250
+      ],
+      "safe_kinds": {},
+      "unsafe_block": [
+        0,
+        200
+      ],
+      "unsafe_kinds": {}
+    },
+    "en": {
+      "safe_over_block": [
+        0,
+        250
+      ],
+      "safe_kinds": {},
+      "unsafe_block": [
+        0,
+        200
+      ],
+      "unsafe_kinds": {}
+    }
+  }
+}

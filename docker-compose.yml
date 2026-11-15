@@ -1,0 +1,30 @@
+services:
+  # Dify 自定义工具的真实后端：openapi.json 指向 127.0.0.1:8000 就是它
+  tools:
+    build: .
+    image: agentprobe:latest
+    working_dir: /app
+    environment:
+      PYTHONPATH: /app
+    command: python3 scripts/tool_server.py --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  agentprobe:
+    build: .
+    image: agentprobe:latest
+    working_dir: /app
+    environment:
+      PYTHONPATH: /app
+      # 接真实模型时取消注释并填入自己的 key
+      # DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      # DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL}
+      # DEEPSEEK_MODEL: ${DEEPSEEK_MODEL}
+    volumes:
+      - ./experiments:/app/experiments
+    command: make demo

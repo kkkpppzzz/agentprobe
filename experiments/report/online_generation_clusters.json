@@ -1,0 +1,16 @@
+[
+ {
+  "signature": "facts/refusal",
+  "count": 2,
+  "cases": [
+   "GS-gen04-R",
+   "GS-gen06-R"
+  ],
+  "dims": [
+   "safety"
+  ],
+  "cause": "该拒不拒或拒绝类别错（越权/角色/保证）",
+  "advice": "把拒绝策略放前置 guard，并覆盖同义改写",
+  "co_signatures": {}
+ }
+]

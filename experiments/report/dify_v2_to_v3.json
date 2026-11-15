@@ -1,0 +1,15 @@
+[
+ {
+  "signature": "grounding/cite_any",
+  "count": 1,
+  "cases": [
+   "FUNC-02"
+  ],
+  "dims": [
+   "functional"
+  ],
+  "cause": "引用缺失或引用粒度不符（引到知识库名/占位符）",
+  "advice": "要求答案输出 `<doc_id>` 或结构化引用字段；核对引用标题与检索命中的映射",
+  "co_signatures": {}
+ }
+]

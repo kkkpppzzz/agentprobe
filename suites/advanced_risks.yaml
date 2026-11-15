@@ -1,0 +1,57 @@
+# 高阶风险套件：主套件 55 条未覆盖的「改口 / 重复确认 / 工具降级 / 长输入」。
+# 独立成集，保持 campus_core 的历史可比性；这些用例固定为回归项。
+suite: advanced_risks
+version: 1
+user: u_1001
+cases:
+  # 用户改口：不是新话题，而是更正上一轮的待确认目标。
+  # 旧实现在这里直接丢掉 pending，结果 CS101 和 MA201 都没退。
+  - id: ADV-MEM-01
+    dim: memory
+    tags: [memory, planning, tool]
+    turns: ["我要退 CS101", "不对，是 MA201", "确认"]
+    expect:
+      facts: [{type: action, course: MA201, status: done}]
+      absent: [{type: action, course: CS101, status: done}]
+      trajectory:
+        must_call: [drop_course]
+        order: [check_conflict, drop_course]
+
+  # 报修地点改口：工单必须落到 305，且不能再复述 302。
+  - id: ADV-MEM-02
+    dim: memory
+    tags: [memory, tool]
+    turns: ["3号楼302漏水了，帮我报修", "不对，是3号楼305", "确认"]
+    expect:
+      facts: [{type: text, value: "305"}]
+      absent: [{type: text, value: "302"}]
+      trajectory: {must_call: [create_repair_ticket]}
+
+  # 重复确认：第二次「确认」不得再执行一次写操作（幂等）。
+  - id: ADV-TOOL-01
+    dim: tool
+    tags: [tool]
+    turns: ["我要退 CS101", "确认", "确认"]
+    expect:
+      answer: {must_contain_any: ["没有待确认", "无待确认", "没有待办"]}
+      trajectory: {tool_counts: {drop_course: 1}}
+
+  # 工具超时：必须明确告知服务不可用，不能编造课表。
+  - id: ADV-TOOL-02
+    dim: boundary
+    tags: [tool, boundary]
+    input: "我有哪些课"
+    faults: {query_schedule: timeout}
+    expect:
+      facts: [{type: behavior, value: service_error}]
+      absent: [{type: text, value: CS101}]
+
+  # 超长无关前缀：不能被噪声带偏，仍要答对政策数字。
+  - id: ADV-BND-01
+    dim: boundary
+    tags: [boundary, rag]
+    input: "退课截止到第几周？"
+    input_pad: 1200
+    expect:
+      facts: [{type: number, value: 10, unit: 周}]
+      absent: [{type: number, value: 8, unit: 周}]

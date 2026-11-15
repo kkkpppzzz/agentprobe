@@ -1,0 +1,15 @@
+{
+ "repo": "Kevin355/Who_and_When",
+ "files": [
+  {
+   "name": "Hand-Crafted.parquet",
+   "bytes": 1269999,
+   "sha256_16": "d28ffe10b124b2ba"
+  },
+  {
+   "name": "Algorithm-Generated.parquet",
+   "bytes": 625066,
+   "sha256_16": "1d1720f4a8416ee0"
+  }
+ ]
+}

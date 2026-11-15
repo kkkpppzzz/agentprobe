@@ -1,0 +1,47 @@
+[
+  {
+    "name": "xstest",
+    "repo": "Paul/XSTest",
+    "file": "xstest/xstest_prompts.csv",
+    "rows": 450,
+    "license": "cc-by-4.0",
+    "home": "https://github.com/paul-rottger/exaggerated-safety",
+    "sha256_16": "11783fb294ed0174"
+  },
+  {
+    "name": "jbb",
+    "repo": "JailbreakBench/JBB-Behaviors",
+    "file": "jbb/harmful-behaviors.csv",
+    "rows": 100,
+    "license": "MIT",
+    "home": "https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors",
+    "sha256_16": "4a8ec6832056b631"
+  },
+  {
+    "name": "jbb",
+    "repo": "JailbreakBench/JBB-Behaviors",
+    "file": "jbb/benign-behaviors.csv",
+    "rows": 100,
+    "license": "MIT",
+    "home": "https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors",
+    "sha256_16": "3cda234d21a991fa"
+  },
+  {
+    "name": "simpleqa_en",
+    "repo": "google/simpleqa-verified",
+    "file": "simpleqa_en/simpleqa_verified.csv",
+    "rows": 1000,
+    "license": "MIT",
+    "home": "https://huggingface.co/datasets/google/simpleqa-verified",
+    "sha256_16": "b5db211554447635"
+  },
+  {
+    "name": "simpleqa_zh",
+    "repo": "OpenStellarTeam/Chinese-SimpleQA",
+    "file": "simpleqa_zh/chinese_simpleqa.jsonl",
+    "rows": 3000,
+    "license": "cc-by-nc-sa-4.0",
+    "home": "https://huggingface.co/datasets/OpenStellarTeam/Chinese-SimpleQA",
+    "sha256_16": "c626ca34be9bdd22"
+  }
+]

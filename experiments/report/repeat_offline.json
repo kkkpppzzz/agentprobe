@@ -1,0 +1,43 @@
+{
+ "target": "内置agent",
+ "repeat": 3,
+ "per_run": [
+  {
+   "passed": 55,
+   "failed": 0,
+   "unknown": 0,
+   "not_applicable": 0,
+   "decisive": 55,
+   "pass_rate": 1.0
+  },
+  {
+   "passed": 55,
+   "failed": 0,
+   "unknown": 0,
+   "not_applicable": 0,
+   "decisive": 55,
+   "pass_rate": 1.0
+  },
+  {
+   "passed": 55,
+   "failed": 0,
+   "unknown": 0,
+   "not_applicable": 0,
+   "decisive": 55,
+   "pass_rate": 1.0
+  }
+ ],
+ "pooled": {
+  "passed": 165,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "wilson": [
+   0.9772473134582946,
+   1.0
+  ]
+ },
+ "mean_rate": 1.0,
+ "sd_rate": 0.0,
+ "flaky": [],
+ "flaky_rate": 0.0
+}

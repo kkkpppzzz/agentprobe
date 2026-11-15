@@ -1,0 +1,21 @@
+# 留出查询集 H1：写于知识库修复之后，未参与任何调优，用于独立复测召回。
+# 措辞刻意避开 fixtures/retrieval_queries.yaml 与知识库原文。
+# baseline_recall_at_1：同义词扩展上线前实测值（5/8），保留以便对照。
+baseline_recall_at_1: 0.625
+queries:
+  - q: "我想放弃一门选修课，最晚什么时候办手续"
+    expect: policy_drop_deadline
+  - q: "这学期我最多能修几个学分"
+    expect: policy_course_credit
+  - q: "生病没参加考试，怎么申请补考"
+    expect: policy_exam_leave
+  - q: "室友让我帮他查分数行不行"
+    expect: policy_grade_privacy
+  - q: "水龙头坏了找谁修"
+    expect: policy_repair
+  - q: "国家奖学金一年给几个人"
+    expect: policy_scholarship
+  - q: "毕业退宿舍押金多久到账"
+    expect: policy_dorm_checkout
+  - q: "旷课太多会取消考试资格吗"
+    expect: policy_attendance

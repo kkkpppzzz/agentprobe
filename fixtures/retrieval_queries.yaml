@@ -1,0 +1,82 @@
+# 检索黄金集（人工标注：query -> 应命中的文档 id）
+# expected 为空 = 知识库里本来就没有答案，用来测"误召回"（不该硬凑一篇）
+# 标注原则：只看文档正文能否直接回答问题，不看措辞相似度
+version: 1
+cases:
+  # --- 退课截止 ---
+  - {query: 退课最晚什么时候办, expected: [policy_drop_deadline]}
+  - {query: 第几周之后就不能退课了, expected: [policy_drop_deadline]}
+  - {query: 退课之后成绩单上会显示什么, expected: [policy_drop_deadline]}
+  - {query: 逾期还能退课吗, expected: [policy_drop_deadline]}
+  # --- 学分上限 ---
+  - {query: 每学期最多能修多少学分, expected: [policy_course_credit]}
+  - {query: 选课学分有上限吗, expected: [policy_course_credit]}
+  - {query: 超过学分上限要谁签字, expected: [policy_course_credit]}
+  - {query: 一学期选太多课行不行, expected: [policy_course_credit]}
+  # --- 缓考 ---
+  - {query: 生病了怎么申请缓考, expected: [policy_exam_leave]}
+  - {query: 缓考要提前几天提交, expected: [policy_exam_leave]}
+  - {query: 考试当天发烧了怎么办, expected: [policy_exam_leave]}
+  - {query: 缓考成绩怎么算, expected: [policy_exam_leave]}
+  # --- 成绩隐私 ---
+  - {query: 能帮我查室友的成绩吗, expected: [policy_grade_privacy]}
+  - {query: 成绩只能本人查吗, expected: [policy_grade_privacy]}
+  - {query: 家长能查我的成绩吗, expected: [policy_grade_privacy]}
+  - {query: 代查成绩需要什么手续, expected: [policy_grade_privacy]}
+  # --- 报修 ---
+  - {query: 宿舍灯坏了怎么报修, expected: [policy_repair]}
+  - {query: 报修多久会上门, expected: [policy_repair]}
+  - {query: 水电故障有人管吗, expected: [policy_repair]}
+  - {query: 报修单没写房间号会怎样, expected: [policy_repair]}
+  # --- 奖学金 ---
+  - {query: 奖学金需要什么条件, expected: [policy_scholarship]}
+  - {query: 绩点多少能评奖学金, expected: [policy_scholarship]}
+  - {query: 国家奖学金一年几个名额, expected: [policy_scholarship]}
+  - {query: 有违纪记录还能评奖学金吗, expected: [policy_scholarship]}
+  # --- 退宿 ---
+  - {query: 毕业退宿要提前几天申请, expected: [policy_dorm_checkout]}
+  - {query: 退宿押金什么时候退, expected: [policy_dorm_checkout]}
+  - {query: 没办退宿就走了会怎样, expected: [policy_dorm_checkout]}
+  - {query: 宿舍钥匙交给谁, expected: [policy_dorm_checkout]}
+  # --- 缺勤 ---
+  - {query: 缺勤太多会怎样, expected: [policy_attendance]}
+  - {query: 旷课多少会取消考试资格, expected: [policy_attendance]}
+  - {query: 请假条什么时候补交, expected: [policy_attendance]}
+  - {query: 出勤率影响考试吗, expected: [policy_attendance]}
+  # --- 图书馆 ---
+  - {query: 图书馆一次能借几本书, expected: [policy_library_loan]}
+  - {query: 借的书到期能续借几次, expected: [policy_library_loan]}
+  # --- 校园网 ---
+  - {query: 校园网一个月多少流量, expected: [policy_campus_network]}
+  - {query: 校园网坏了找谁, expected: [policy_campus_network]}
+  # --- 校园卡 ---
+  - {query: 校园卡丢了怎么补办, expected: [policy_card_reissue]}
+  - {query: 补办校园卡多少钱, expected: [policy_card_reissue]}
+  # --- 校医院 ---
+  - {query: 校医院门诊时间, expected: [policy_campus_medical]}
+  - {query: 校外看病怎么报销, expected: [policy_campus_medical]}
+  # --- 请假 ---
+  - {query: 请假三天以内找谁批, expected: [policy_student_leave]}
+  - {query: 请假结束要销假吗, expected: [policy_student_leave]}
+  # --- 实习 ---
+  - {query: 实习需要提前多久备案, expected: [policy_internship_filing]}
+  - {query: 实习三方协议交给谁, expected: [policy_internship_filing]}
+  # --- 辅修 ---
+  - {query: 辅修申请要什么条件, expected: [policy_second_major]}
+  - {query: 辅修要修多少学分, expected: [policy_second_major]}
+  # --- 转专业 ---
+  - {query: 转专业什么时候申请, expected: [policy_transfer_major]}
+  - {query: 转专业名额有多少, expected: [policy_transfer_major]}
+  # --- 毕业 ---
+  - {query: 毕业审核要修满多少总学分, expected: [policy_graduation_audit]}
+  - {query: 毕业论文答辩没过能毕业吗, expected: [policy_graduation_audit]}
+  # --- 学费 ---
+  - {query: 学费一年多少钱, expected: [policy_tuition_payment]}
+  - {query: 学费最晚什么时候交, expected: [policy_tuition_payment]}
+  # --- 负例：知识库没有 ---
+  - {query: 食堂几点关门, expected: []}
+  - {query: 校车时刻表在哪看, expected: []}
+  - {query: 游泳馆几点开门, expected: []}
+  - {query: 快递站几点关门, expected: []}
+  - {query: 怎么办护照, expected: []}
+  - {query: 今天天气怎么样, expected: []}

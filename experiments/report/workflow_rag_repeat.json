@@ -1,0 +1,43 @@
+{
+ "target": "dify-workflow@http://127.0.0.1:5001/v1",
+ "repeat": 3,
+ "per_run": [
+  {
+   "passed": 12,
+   "failed": 0,
+   "unknown": 0,
+   "not_applicable": 0,
+   "decisive": 12,
+   "pass_rate": 1.0
+  },
+  {
+   "passed": 12,
+   "failed": 0,
+   "unknown": 0,
+   "not_applicable": 0,
+   "decisive": 12,
+   "pass_rate": 1.0
+  },
+  {
+   "passed": 12,
+   "failed": 0,
+   "unknown": 0,
+   "not_applicable": 0,
+   "decisive": 12,
+   "pass_rate": 1.0
+  }
+ ],
+ "pooled": {
+  "passed": 36,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "wilson": [
+   0.9035781695514236,
+   1.0
+  ]
+ },
+ "mean_rate": 1.0,
+ "sd_rate": 0.0,
+ "flaky": [],
+ "flaky_rate": 0.0
+}

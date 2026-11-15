@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+.github/
+experiments/runs*.jsonl
+experiments/runs*.verdicts.json
+experiments/report/
+experiments/gen/
+demos/shots/
+*.log

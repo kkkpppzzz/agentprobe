@@ -1,0 +1,55 @@
+[
+ {
+  "signature": "trajectory/called",
+  "count": 6,
+  "cases": [
+   "TOOL-03",
+   "MEM-02",
+   "PLAN-01",
+   "PLAN-02",
+   "PLAN-07",
+   "MEM-06"
+  ],
+  "dims": [
+   "memory",
+   "planning",
+   "tool"
+  ],
+  "cause": "应调用的工具未调用",
+  "advice": "检查工具是否注册、节点是否连线、确认语义是否闭环",
+  "co_signatures": {
+   "trajectory/tool_args": 1,
+   "trajectory/order": 3,
+   "facts/action": 3,
+   "facts/text": 1
+  }
+ },
+ {
+  "signature": "grounding/cite_any",
+  "count": 1,
+  "cases": [
+   "RAG-05"
+  ],
+  "dims": [
+   "rag"
+  ],
+  "cause": "引用缺失或引用粒度不符（引到知识库名/占位符）",
+  "advice": "要求答案输出 `<doc_id>` 或结构化引用字段；核对引用标题与检索命中的映射",
+  "co_signatures": {
+   "grounding/unsupported_claim_rate": 1
+  }
+ },
+ {
+  "signature": "trajectory/order",
+  "count": 1,
+  "cases": [
+   "PLAN-04"
+  ],
+  "dims": [
+   "planning"
+  ],
+  "cause": "工具调用顺序错（先写后查、缺前置校验）",
+  "advice": "把前置校验落到工作流边/代码里，而不是只写在提示词",
+  "co_signatures": {}
+ }
+]
