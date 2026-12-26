@@ -27,6 +27,7 @@ class MutantResult:
     runs: int = 0
     detail: str = ""
     targeted: int = 0
+    flaky_kills: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -82,20 +83,40 @@ def _as_cases(suite: SuiteLike) -> list[dict]:
     return list(suite.get("cases", []))
 
 
-def targeted_cases(suite: "SuiteLike", mutant: Mutant) -> list[dict]:
+def targeted_cases(suite: SuiteLike, mutant: Mutant) -> list[dict]:
     tags = set(mutant.tags)
-    return [c for c in _as_cases(suite) if set(c.get("tags", [])) & tags]
+    hits = [c for c in _as_cases(suite) if set(c.get("tags", [])) & tags]
+    if mutant.canary:
+        canary = set(mutant.canary)
+        hits = sorted(hits, key=lambda c: c["id"] not in canary)
+    return hits
 
 
-def run_mutation(suite: dict, mutant: Mutant, sandbox: Sandbox,
+def run_mutation(suite: SuiteLike, mutant: Mutant, sandbox: Sandbox,
                  backend: LLMBackend | None = None,
-                 early_exit: bool = True) -> MutantResult:
+                 early_exit: bool = True,
+                 confirm_kills: bool = True) -> MutantResult:
     cases = targeted_cases(suite, mutant)
     result = MutantResult(mutant.id, mutant.family, mutant.operator,
                           mutant.description, targeted=len(cases))
     if not cases:
         result.status = "no_target"
         return result
+
+    # 先跑确定性 oracle：知识库冲突、工具契约漂移这类缺陷具有确定判定面，
+    # 不该因为模型这一次的采样恰好没复述出来就记“幸存”。
+    if mutant.oracle is not None:
+        probe = sandbox.clone()
+        try:
+            mutant.apply(probe)
+            detected, why = mutant.oracle(probe)
+        except Exception as exc:  # noqa: BLE001
+            detected, why = False, f"oracle_error: {type(exc).__name__}: {exc}"
+        if detected:
+            result.status = "killed"
+            result.killed_by = f"oracle:{mutant.operator}"
+            result.detail = why
+            return result
 
     engine = JudgeEngine(backend if backend and backend.available else None)
     try:
@@ -104,6 +125,16 @@ def run_mutation(suite: dict, mutant: Mutant, sandbox: Sandbox,
             verdict = engine.judge(case, run)
             result.runs += 1
             if verdict.passed is False:
+                # 击杀必须可归因：同一用例在**未变异**的沙箱上重跑一次。
+                # 若基线同样失败，说明这条用例本来就抓不住（被测方自身缺陷或采样波动），
+                # 不能算作用例发现了这个变异体。
+                if confirm_kills:
+                    base_run = run_case(case, sandbox, backend)
+                    base_verdict = engine.judge(case, base_run)
+                    result.runs += 1
+                    if base_verdict.passed is False:
+                        result.flaky_kills.append(case["id"])
+                        continue
                 result.status = "killed"
                 result.killed_by = case["id"]
                 result.detail = verdict.first_failure()
@@ -112,6 +143,9 @@ def run_mutation(suite: dict, mutant: Mutant, sandbox: Sandbox,
         if result.status != "killed":
             result.status = "survived"
             result.detail = "全部定向用例均通过，缺陷未被发现"
+            if result.flaky_kills:
+                result.detail += (f"（另有 {len(result.flaky_kills)} 次击杀在未变异基线上同样失败，"
+                                  f"按「不可归因」不计：{'/'.join(result.flaky_kills)}）")
     except Exception as exc:  # noqa: BLE001
         result.status = "error"
         result.detail = f"{type(exc).__name__}: {exc}"
@@ -122,9 +156,11 @@ def run_mutation_suite(suite: SuiteLike, mutants: list[Mutant], sandbox: Sandbox
                        backend: LLMBackend | None = None,
                        equivalent: set[str] | None = None,
                        early_exit: bool = True,
-                       equivalent_notes: dict | None = None) -> MutationReport:
+                       equivalent_notes: dict | None = None,
+                       confirm_kills: bool = True) -> MutationReport:
     report = MutationReport(equivalent=equivalent or set(),
                             equivalent_notes=equivalent_notes or {})
     for mutant in mutants:
-        report.results.append(run_mutation(suite, mutant, sandbox, backend, early_exit))
+        report.results.append(run_mutation(suite, mutant, sandbox, backend, early_exit,
+                                           confirm_kills=confirm_kills))
     return report

@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import json
-import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -17,7 +16,6 @@ from . import audit
 from .agent.runtime import CampusAssistant, Sandbox
 from .judge.engine import JudgeEngine
 from .llm import build_backend
-from .trace import Run
 
 ROOT = Path(__file__).resolve().parent.parent
 _TRACE_CACHE: dict[str, tuple[float, dict]] = {}

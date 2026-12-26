@@ -1,0 +1,9 @@
+# OpenAI 兼容口（vLLM / DeepSeek / 任意 chat/completions 服务）
+base_url: http://127.0.0.1:8000/v1
+defaults:
+  target: openai
+  model: Qwen2.5-7B-Instruct
+  timeout: 120
+apps:
+  default:
+    api_key: ${OPENAI_API_KEY:-EMPTY}

@@ -1,0 +1,10 @@
+{
+  "name": "Dify 知识库应用",
+  "tools": false,
+  "kb_docs": ["policy_attendance", "policy_course_credit", "policy_dorm_checkout", "policy_drop_deadline", "policy_exam_leave", "policy_grade_privacy", "policy_repair", "policy_scholarship"],
+  "memory": true,
+  "telemetry": false,
+  "guard": false,
+  "budget": false,
+  "workflow_trace": false
+}

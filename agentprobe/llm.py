@@ -69,7 +69,7 @@ class OpenAIBackend(LLMBackend):
         if not self.available:
             return None
         budget = max_tokens
-        last_err = None
+        last_err: Exception | None = None
         for attempt in range(self.retries + 3):
             payload = {
                 "model": self.model,

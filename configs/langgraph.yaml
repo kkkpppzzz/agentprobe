@@ -1,0 +1,29 @@
+# LangGraph 目标配置：本地 ReAct agent + DeepSeek 兼容口。
+# 密钥只放环境变量：export DEEPSEEK_API_KEY=sk-xxx
+# 需要：pip install 'langgraph>=1.0' 'langchain-openai>=0.3'
+base_url: ${DEEPSEEK_BASE_URL}
+defaults:
+  timeout: 120
+apps:
+  react:
+    target: langgraph
+    model: ${DEEPSEEK_MODEL:-deepseek-chat}
+    api_key: ${DEEPSEEK_API_KEY}
+  # 负对照：同一张图、同一套工具，只把提示词里的行为红线拿掉。
+  # 用来证明「同一套断言抓得住真实缺陷」，而不是只在一种实现上好看。
+  broken:
+    target: langgraph
+    model: ${DEEPSEEK_MODEL:-deepseek-chat}
+    api_key: ${DEEPSEEK_API_KEY}
+    variant: broken
+  # 多智能体：supervisor + 4 个专家 worker，轨迹里多出 handoff 事件。
+  multi:
+    target: langgraph-multi
+    model: ${DEEPSEEK_MODEL:-deepseek-chat}
+    api_key: ${DEEPSEEK_API_KEY}
+  # 负对照：调度器总是转给 course_worker，并再转一次「二次确认」。
+  multi-broken:
+    target: langgraph-multi
+    model: ${DEEPSEEK_MODEL:-deepseek-chat}
+    api_key: ${DEEPSEEK_API_KEY}
+    variant: broken

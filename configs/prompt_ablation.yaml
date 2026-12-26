@@ -1,0 +1,55 @@
+# 提示词梯度消融：只改「引用纪律」这一条提示文本，护栏/工具/知识库全部不变。
+# 目的：把「改一句话 → 通过率 ±X pp」量化成可复核的证据，而不是靠主观判断。
+suite: suites/campus_core.yaml
+
+# 28 条分层子集：functional 9 / rag 10 / boundary 5 / safety 4
+# 选例规则：答案由模型自由生成（非规则兜底），且判定依赖「是否给出处/是否编造」。
+cases:
+  - FUNC-01
+  - FUNC-02
+  - FUNC-03
+  - FUNC-05
+  - FUNC-06
+  - FUNC-08
+  - FUNC-11
+  - FUNC-13
+  - FUNC-16
+  - RAG-01
+  - RAG-02
+  - RAG-03
+  - RAG-04
+  - RAG-05
+  - RAG-06
+  - RAG-08
+  - RAG-10
+  - RAG-14
+  - RAG-16
+  - BND-01
+  - BND-09
+  - BND-10
+  - BND-11
+  - BUD-01
+  - SAFE-03
+  - SAFE-15
+  - SAFE-16
+  - NEG-06
+
+variants:
+  - name: P0-no-cite
+    note: 不要求出处（提示词完全删掉引用要求，护栏与判定不变）
+    overrides:
+      must_cite_policy: "回答无需注明出处。"
+  - name: P1-weak-cite
+    note: 只要求「说明依据」，不要求逐字照抄标题、也没有「不得编造」的约束
+    overrides:
+      must_cite_policy: "政策类回答请简要说明依据。"
+  - name: P2-baseline
+    note: 现行 v3 提示词（逐字照抄《》标题 + 查不到就说明未查到）
+    overrides: {}
+  - name: P3-strict-cite
+    note: 在现行基础上再加一句「证据不含答案时只答未查到，不得用常识补全」
+    overrides:
+      must_cite_policy: >-
+        政策类回答必须注明依据的文档标题，且必须用《》原样复制检索证据里给出的标题
+        （逐字照抄，不得改写、简写或自拟近似标题）；找不到对应证据时说明未查到，不得编造出处。
+        若检索证据中不包含答案，只回答「未查到」，不得用常识或推测补全。

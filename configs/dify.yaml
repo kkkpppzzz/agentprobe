@@ -1,0 +1,31 @@
+# Dify 目标配置（首选接入方式）。
+# 密钥只放环境变量：export DIFY_CHAT_API_KEY=app-xxx / DIFY_WORKFLOW_API_KEY=app-yyy
+base_url: http://127.0.0.1:5001/v1
+defaults:
+  timeout: 120
+  min_interval: 1.0
+apps:
+  chat:
+    # 校园助手·小助 (Dify+KB)：线上应用必须已挂 dataset a7e07795（8 份政策文档）；
+    # 应用内 dataset_configs 为空时检索证据为 0，会被误当成「知识库无效」。
+    target: dify
+    app_id: 011ee56a-6e7a-4d0c-96c9-5184704adc77
+    dsl: demos/dify/campus_assistant.dsl.yml
+    api_key: ${DIFY_CHAT_API_KEY}
+  workflow:
+    target: dify-workflow
+    app_id: cb15a69d-290e-49cc-ad71-036a73e50753
+    api_key: ${DIFY_WORKFLOW_API_KEY}
+    input_key: query
+    history_key: history
+  v3:
+    # KB+工具应用（agent-chat）：工具指向本机 scripts/tool_server.py，
+    # reset_url 让每条用例前重置世界，并把服务端调用记录写回轨迹。
+    target: dify
+    app_id: 9bea9336-4139-4b64-af3b-698742948908
+    dsl: demos/dify/campus_assistant_tools_v3.dsl.yml
+    temperature: 0.2
+    # 显式注入 user_id，避免依赖平台 sys.user_id 在跨用户会话中的绑定行为。
+    user_input: user_id
+    api_key: ${DIFY_V3_API_KEY}
+    reset_url: http://127.0.0.1:8000/reset

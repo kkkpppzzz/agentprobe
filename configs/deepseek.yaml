@@ -1,0 +1,12 @@
+# DeepSeek OpenAI 兼容口：主套件的裸模型基线（无工具、无知识库）。
+# 密钥只从环境变量读取：export DEEPSEEK_API_KEY=sk-xxx
+base_url: ${DEEPSEEK_BASE_URL}
+defaults:
+  timeout: 180
+  min_interval: 0.2
+apps:
+  chat:
+    target: openai
+    model: ${DEEPSEEK_MODEL:-deepseek-chat}
+    temperature: 0.0
+    api_key: ${DEEPSEEK_API_KEY}

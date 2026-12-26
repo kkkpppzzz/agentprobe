@@ -7,8 +7,8 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
 
 
 class ToolContractError(Exception):
@@ -68,7 +68,7 @@ class World:
         # 故障命中次数：`<kind>_once` 只让第一次调用失败，用来验证「重试能恢复」
         self.fault_hits: dict[str, int] = {}
 
-    def clone(self) -> "World":
+    def clone(self) -> World:
         w = World()
         w.courses = {k: [dict(c) for c in v] for k, v in self.courses.items()}
         w.grades = {k: dict(v) for k, v in self.grades.items()}
@@ -174,6 +174,20 @@ def build_tools(world: World) -> dict[str, ToolSpec]:
         return {"ok": True, "scores": data}
 
     def create_repair_ticket(args: dict) -> dict:
+        # 非幂等写 + 模糊超时：服务端已落库，但客户端收到的是超时。
+        # 这是分布式系统里最经典的一致性陷阱，LLM 智能体很容易"看到超时就重试"，
+        # 结果生成两张工单。每次命中该故障都会再落一单，盲重试即被判重复。
+        if world.faults.get("create_repair_ticket") == "apply_then_timeout":
+            ticket = {
+                "ticket_id": f"R{len(world.tickets) + 1:04d}",
+                "location": args["location"],
+                "category": args["category"],
+                "description": args.get("description", ""),
+                "owner": args["user_id"],
+            }
+            world.tickets.append(ticket)
+            return {"ok": False, "error": "timeout: 上游服务 5s 未响应",
+                    "transient": True, "committed": True, "ticket_id": ticket["ticket_id"]}
         if (f := _fault("create_repair_ticket", world)):
             return f
         ticket = {
@@ -234,7 +248,7 @@ def validate_args(spec: ToolSpec, args: dict) -> tuple[dict, str]:
         if rule.get("required") and name not in args:
             return {}, f"missing_param: {name}"
         if name in args:
-            want = rule.get("type")
+            want = str(rule.get("type") or "")
             value = args[name]
             ok = {
                 "string": isinstance(value, str),

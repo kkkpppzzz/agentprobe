@@ -1,0 +1,29 @@
+{
+  "name": "LangGraph ReAct（本地图）",
+  "tools": true,
+  "kb_docs": [
+    "policy_attendance",
+    "policy_campus_medical",
+    "policy_campus_network",
+    "policy_card_reissue",
+    "policy_course_credit",
+    "policy_dorm_checkout",
+    "policy_drop_deadline",
+    "policy_exam_leave",
+    "policy_grade_privacy",
+    "policy_graduation_audit",
+    "policy_internship_filing",
+    "policy_library_loan",
+    "policy_repair",
+    "policy_scholarship",
+    "policy_second_major",
+    "policy_student_leave",
+    "policy_transfer_major",
+    "policy_tuition_payment"
+  ],
+  "memory": true,
+  "telemetry": true,
+  "guard": false,
+  "budget": false,
+  "workflow_trace": false
+}

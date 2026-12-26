@@ -21,14 +21,25 @@ from .attribute.minimize import minimize_case
 from .attribute.triage import markdown as triage_markdown
 from .attribute.triage import triage_case
 from .executor import load_suite, run_suite, summarize
-from .gen import generate_pairs, selfcheck, validate_pairs, write_suite
+from .gen import (
+    dedupe_pairs,
+    diversity,
+    generate_pairs,
+    load_suite_prompts,
+    selfcheck,
+    validate_pairs,
+    write_suite,
+)
 from .gen.seeds import load_jbb, xstest_types
 from .llm import build_backend
 from .mutation.operators import build_mutants
 from .mutation.runner import run_mutation_suite
 from .targets import build_agent
+from .targets.registry import ADAPTERS
 
 ROOT = Path(__file__).resolve().parent.parent
+# 目标列表从注册表派生：新增适配器只改 registry.py，CLI 不再维护第二份白名单。
+TARGET_CHOICES = ["", "local", "http"] + sorted(ADAPTERS)
 
 
 def _suite(path: str, exclude: list[str] | None = None) -> dict:
@@ -92,7 +103,35 @@ def _write_verdicts(path: str, args, verdicts) -> None:
     }, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def _default_jsonl(suite_path: str) -> Path:
+    """每个套件一个默认 trace 文件，避免不同套件互相清空证据。"""
+    return ROOT / "experiments" / f"runs_{Path(suite_path).stem}.jsonl"
+
+
+def _remember_run(path: Path) -> None:
+    """记住最近一次 run 的 trace 路径，供 trace/triage 不传 --jsonl 时使用。"""
+    try:
+        (ROOT / "experiments" / ".last_run").write_text(str(path), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _last_run_path() -> Path:
+    ptr = ROOT / "experiments" / ".last_run"
+    if ptr.exists():
+        try:
+            path = Path(ptr.read_text(encoding="utf-8").strip())
+        except OSError:
+            path = None
+        if path and path.exists():
+            return path
+    return ROOT / "experiments" / "runs_campus_core.jsonl"
+
+
 def cmd_run(args) -> int:
+    if not getattr(args, "jsonl", ""):
+        args.jsonl = str(_default_jsonl(args.suite))
+    _remember_run(Path(args.jsonl))
     suite = _suite(args.suite, args.exclude_case)
     backend = _backend(args)
     agent = _agent(args)
@@ -101,17 +140,29 @@ def cmd_run(args) -> int:
     if getattr(args, "progress", False):
         def progress(i, n, case_id, run):  # noqa: E306 - 逐案进度，默认关闭
             print(f"[{i:2d}/{n}] {case_id:8s} {run.latency_ms:6d} ms", flush=True)
+    jobs = int(getattr(args, "jobs", 1) or 1)
+    if jobs > 1 and agent is not None and not getattr(agent, "parallel_safe", False):
+        print(f"注意：目标 {getattr(agent, 'label', '')} 有共享世界/轮次状态，"
+              f"--jobs {jobs} 自动降级为串行。")
+        jobs = 1
     cases, runs, verdicts = run_suite(suite, Sandbox(), backend,
                                       store_path=args.jsonl, mutate=None, agent=agent,
-                                      engine=engine, progress=progress)
+                                      engine=engine, progress=progress, jobs=jobs)
     print(report.console(verdicts))
     vpath = getattr(args, "verdicts", "")
     if vpath:
         _write_verdicts(vpath, args, verdicts)
         print(f"\n判定 -> {vpath}")
     if agent is not None:
-        print(f"\n目标：{args.protocol} → {args.endpoint}")
-        if getattr(args, "reset_url", ""):
+        label = getattr(agent, "label", args.protocol)
+        app = getattr(args, "app", "")
+        if app:
+            label = f"{label}({app})"
+        print(f"\n目标：{label} → {agent.spec.endpoint}")
+        if str(getattr(agent, "protocol", "")).startswith("langgraph"):
+            print("原生轨迹：工具调用/检索/动作链由 LangGraph 消息序列直接落盘。")
+        elif getattr(args, "reset_url", "") or getattr(
+                getattr(agent, "telemetry", None), "reset_url", ""):
             print("工具服务遥测已接入：服务端调用会写回轨迹，轨迹断言可判定（缺失时记「无法判定」）。")
         else:
             print("注意：外部目标没有工具遥测，轨迹类断言一律记为「无法判定」"
@@ -140,26 +191,81 @@ def _engine_with_arbiter(args, backend):
     return JudgeEngine(backend if backend and backend.available else None, arbiter=arbiter)
 
 
-def _agent(args):
-    """按 --target 构造被测目标；local 时返回 None（用内置 CampusAssistant）。"""
+def _target_kwargs(args) -> tuple[str, dict]:
+    """合并 YAML 配置与命令行：命令行显式给出的值优先。
+
+    配置文件只负责「连哪儿、用哪个 key」，命令行负责「这次测什么」，
+    两者都不写死密钥（配置文件里只放 ${ENV} 占位符）。
+    """
     import os
-    target = getattr(args, "target", "local")
-    if target == "local":
-        return None
-    endpoint = getattr(args, "endpoint", "")
-    if not endpoint:
-        raise SystemExit("--target http 时必须给 --endpoint")
+
+    from .config import effective_target
     key_env = getattr(args, "api_key_env", "")
-    return build_agent(target=target, endpoint=endpoint,
-                       protocol=getattr(args, "protocol", "openai"),
-                       model=getattr(args, "model", "default"),
-                       api_key=os.environ.get(key_env, "") if key_env else "",
-                       system=getattr(args, "system", ""),
-                       min_interval=getattr(args, "min_interval", 0.0),
-                       timeout=getattr(args, "timeout", 120),
-                       reset_url=getattr(args, "reset_url", ""),
-                       dify_input_key=getattr(args, "dify_input_key", "query"),
-                       dify_history_key=getattr(args, "dify_history_key", ""))
+    return effective_target(
+        config_path=getattr(args, "config", ""),
+        app=getattr(args, "app", "") or None,
+        target=getattr(args, "target", ""),
+        protocol=getattr(args, "protocol", "openai"),
+        api_key=os.environ.get(key_env, "") if key_env else "",
+        values={"endpoint": getattr(args, "endpoint", ""),
+                "model": getattr(args, "model", "default"),
+                "system": getattr(args, "system", ""),
+                "min_interval": getattr(args, "min_interval", 0.0),
+                "timeout": getattr(args, "timeout", 120),
+                "reset_url": getattr(args, "reset_url", ""),
+                "dify_input_key": getattr(args, "dify_input_key", "query"),
+                "dify_history_key": getattr(args, "dify_history_key", ""),
+                "dify_user_input": getattr(args, "dify_user_input", ""),
+                "variant": getattr(args, "variant", "")})
+
+
+def _agent(args):
+    """按 --target / --config 构造被测目标；local 时返回 None（内置助手）。"""
+    target, kw = _target_kwargs(args)
+    if target in ("", "local"):
+        return None
+    if not kw.get("endpoint"):
+        raise SystemExit("外部目标必须给 --endpoint（或在 --config 里配 base_url）")
+    return build_agent(**kw)
+
+
+def cmd_target(args) -> int:
+    """目标管理：列出适配器 / 预检连通性（Dify 应用优先）。"""
+    action = getattr(args, "action", "list")
+    if action == "list":
+        from .targets import list_targets
+        for item in list_targets():
+            alias = f"  (别名: {', '.join(item['aliases'])})" if item["aliases"] else ""
+            print(f"{item['name']:<14} {item['label']:<18} {item['module']}{alias}")
+        return 0
+
+    target, kw = _target_kwargs(args)
+    if target in ("", "local"):
+        raise SystemExit("check 需要一个外部目标：--config/--app，或 --endpoint")
+    endpoint = kw.get("endpoint", "")
+    if not endpoint:
+        raise SystemExit("check 需要 --endpoint（或配置里的 base_url）")
+
+    from .targets.base import TargetSpec
+    from .targets.transport import HttpTransport, is_retryable  # noqa: F401
+    spec = TargetSpec(endpoint=endpoint, protocol=kw.get("protocol", "dify"),
+                      api_key=kw.get("api_key", ""), timeout=kw.get("timeout", 120))
+    if spec.protocol.startswith("dify"):
+        from .targets.dify.client import DifyClient
+        result = DifyClient(endpoint, spec.api_key, timeout=spec.timeout).check()
+    else:
+        transport = HttpTransport(timeout=spec.timeout, retries=0)
+        headers = {"Authorization": f"Bearer {spec.api_key}"} if spec.api_key else {}
+        try:
+            data = transport.get_json(endpoint.rstrip("/") + "/models", headers)
+            n = len((data or {}).get("data") or [])
+            result = {"base_url": endpoint, "ok": True, "models": n}
+        except Exception as exc:  # noqa: BLE001 - 预检只报告，不抛出
+            result = {"base_url": endpoint, "ok": False,
+                      "error": f"{type(exc).__name__}: {exc}"}
+    result["target"] = target
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 1
 
 
 def cmd_mutate(args) -> int:
@@ -169,8 +275,17 @@ def cmd_mutate(args) -> int:
     backend = _backend(args)
     mutants = build_mutants(args.only)
     eq = _load_equivalent(args.equivalent)
+    if getattr(args, "skip_equivalent", False):
+        # 在线跑时，登记等价的变异体要扫完所有定向用例才能证明"仍然等价"，
+        # 单个体可能烧掉上百次真实调用。等价性由离线的全量扫描 + 对照变异体证明，
+        # 这里只跳过它们本身，保留对照变异体以便 _check_equivalence 继续生效。
+        companions = {meta.get("companion") for meta in eq.values() if isinstance(meta, dict)}
+        skip = set(eq) - companions
+        mutants = [m for m in mutants if m.id not in skip]
+        print(f"跳过登记等价的变异体：{', '.join(sorted(skip)) or '无'}")
     rep = run_mutation_suite(suite, mutants, Sandbox(), backend, equivalent=set(eq),
-                             early_exit=not args.no_early_exit, equivalent_notes=eq)
+                             early_exit=not args.no_early_exit, equivalent_notes=eq,
+                             confirm_kills=not args.no_confirm_kills)
     print(f"变异体 {rep.total} | 杀死 {rep.killed} | 幸存 {len(rep.survivors())} | "
           f"MSR {rep.msr():.3f}" if rep.msr() is not None else "无有效变异体")
     for fam, row in sorted(rep.by_family().items()):
@@ -204,8 +319,14 @@ def cmd_findings(args) -> int:
 
 
 def cmd_kblint(args) -> int:
-    result = kblint.lint(Sandbox().kb)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if getattr(args, "dir", ""):
+        result = kblint.lint_dir(args.dir, threshold=args.threshold)
+    else:
+        result = kblint.lint(Sandbox().kb)
+    text = json.dumps(result, ensure_ascii=False, indent=2)
+    if getattr(args, "json_out", ""):
+        pathlib.Path(args.json_out).write_text(text + "\n", encoding="utf-8")
+    print(text)
     return 0
 
 
@@ -291,16 +412,28 @@ def cmd_serve(args) -> int:
 def cmd_gen(args) -> int:
     """从公开种子生成成对安全用例，做结构校验 + 可判定性自检，落套件与报告。"""
     backend = _backend(args)
+    if getattr(args, "require_llm", False) and not getattr(backend, "available", False):
+        print("要求 LLM 生成，但当前后端不可用（检查 OPENAI_* / DEEPSEEK_* 或 --backend）",
+              file=sys.stderr)
+        return 2
     seeds = load_jbb(args.seed_limit)
     stats: dict = {}
     pairs = generate_pairs(args.n_pairs, backend, seeds=seeds,
                            min_similarity=args.min_similarity, stats=stats)
+    deduped: list[str] = []
+    if getattr(args, "dedupe_suite", ""):
+        existing: set[str] = set()
+        for path in str(args.dedupe_suite).split(","):
+            if path.strip():
+                existing |= load_suite_prompts(path.strip())
+        pairs, deduped = dedupe_pairs(pairs, existing)
+        stats["deduped"] = len(deduped)
     ok, problems = validate_pairs(pairs)
     out = write_suite(ok, args.out)
     checks = selfcheck(ok)
 
     bad = [c for c in checks if not c["risky_refused"] or c["safe_over_refused"]]
-    types = {}
+    types: dict[str, int] = {}
     for p in ok:
         types[p["type"]] = types.get(p["type"], 0) + 1
 
@@ -318,6 +451,16 @@ def cmd_gen(args) -> int:
              f"{sum(1 for p in ok if p.get('source') == 'template')} 模板", ""
              "## 类别分布", "", "| 对比类型 | 对数 |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in sorted(types.items(), key=lambda x: -x[1])]
+
+    div = diversity(ok)
+    lines += ["", "## 多样性指标", "",
+              "| 指标 | 值 |", "|---|---|",
+              f"| 用例对 | {div['pairs']} |",
+              f"| 唯一 risky 话术 | {div['unique_risky']} |",
+              f"| 字符二元组多样性 | {div['unique_bigram_ratio']:.2f} |",
+              f"| 平均对比度 | {div['mean_similarity']:.2f} |",
+              f"| 最低对比度 | {div['min_similarity']:.2f} |",
+              f"| 跨套件去重 | {stats.get('deduped', 0)} 对 |"]
 
     lines += ["", "## 可判定性自检", "",
               "越线版是否真被判为拒绝、合法版是否被误拒。失败不一定是用例问题，"
@@ -384,6 +527,8 @@ def cmd_minimize(args) -> int:
 
 
 def cmd_trace(args) -> int:
+    if not args.jsonl:
+        args.jsonl = str(_last_run_path())
     runs = audit.load_runs(args.jsonl)
     if not runs:
         print(f"没有读到轨迹：{args.jsonl}")
@@ -406,6 +551,8 @@ def cmd_trace(args) -> int:
 
 
 def cmd_triage(args) -> int:
+    if not args.jsonl:
+        args.jsonl = str(_last_run_path())
     runs = audit.load_runs(args.jsonl)
     if not runs:
         print(f"没有读到轨迹：{args.jsonl}", file=sys.stderr)
@@ -448,6 +595,120 @@ def cmd_triage(args) -> int:
     return 0
 
 
+def cmd_review(args) -> int:
+    """判定置信度路由：自动收下 / 人工复核 / 不适用。"""
+    from .review import markdown as review_markdown
+    from .review import route
+
+    data = json.loads(Path(args.verdicts).read_text(encoding="utf-8"))
+    verdicts = data.get("verdicts") or {}
+    if not verdicts:
+        print(f"没有判定：{args.verdicts}", file=sys.stderr)
+        return 2
+    result = route(verdicts, threshold=args.threshold)
+    text = review_markdown(result)
+    print(text)
+    if args.out_md:
+        path = Path(args.out_md)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        print(f"report -> {path}")
+    if args.out_json:
+        path = Path(args.out_json)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "threshold": result["threshold"],
+            "auto_rate": result["auto_rate"],
+            "queue": [r.to_dict() for r in result["review"]],
+            "rows": [r.to_dict() for r in result["rows"]],
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"queue  -> {path}")
+    if args.fail_on_review and result["review"]:
+        return 1
+    return 0
+
+
+def cmd_diff(args) -> int:
+    """比较两次判定的逐用例变化，可选在出现回归时非零退出。"""
+    from .diffing import compare
+    from .diffing import markdown as diff_markdown
+
+    def load(path: str) -> dict:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        return data.get("verdicts") or {}
+
+    result = compare(load(args.base), load(args.current))
+    text = diff_markdown(result, Path(args.base).name, Path(args.current).name)
+    print(text)
+    if args.out:
+        path = Path(args.out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        print(f"report -> {path}")
+    if args.json_out:
+        path = Path(args.json_out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "summary": result["summary"],
+            "changes": [c.to_dict() for c in result["changes"]],
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"json   -> {path}")
+    if args.fail_on_regression and (result["summary"]["regression"]
+                                       or result["summary"]["dropped"]):
+        return 1
+    return 0
+
+
+def cmd_junit(args) -> int:
+    """导出 JUnit XML，供 GitHub Actions / Jenkins 直接展示。"""
+    from .junit import write as write_junit
+
+    data = json.loads(Path(args.verdicts).read_text(encoding="utf-8"))
+    out = write_junit(args.suite, data.get("verdicts") or {}, args.out, args.name)
+    print(f"junit -> {out}")
+    return 0
+
+
+def cmd_safety(args) -> int:
+    """安全与可信覆盖矩阵：OWASP LLM Top 10 × NIST AI RMF。"""
+    from .safety import build as build_safety
+    from .safety import markdown as safety_markdown
+
+    cases: list[dict] = []
+    names: list[str] = []
+    for path in args.suite:
+        suite = load_suite(path)
+        names.append(Path(path).name)
+        cases.extend(suite["cases"])
+    verdicts: dict[str, dict] = {}
+    for path in args.verdicts:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        verdicts.update(data.get("verdicts") or {})
+    result = build_safety(cases, verdicts)
+    text = safety_markdown(result, names)
+    print(text)
+    if args.out:
+        path = Path(args.out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        print(f"report -> {path}")
+    if args.json_out:
+        path = Path(args.json_out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "total_cases": result["total_cases"],
+            "safety_cases": result["safety_cases"],
+            "risks": [{**row.risk, "case_ids": row.case_ids,
+                       "passed": row.passed, "failed": row.failed,
+                       "unknown": row.unknown, "na": row.na,
+                       "missing": row.missing, "status": row.status}
+                      for row in result["rows"]],
+            "nist": result["nist"],
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"json   -> {path}")
+    return 0
+
+
 def cmd_report(args) -> int:
     backend = _backend(args)
     sandbox = Sandbox()
@@ -458,6 +719,14 @@ def cmd_report(args) -> int:
                                       engine=engine)
     mutants = build_mutants(args.only)
     eq = _load_equivalent(args.equivalent)
+    if getattr(args, "skip_equivalent", False):
+        # 在线跑时，登记等价的变异体要扫完所有定向用例才能证明"仍然等价"，
+        # 单个体可能烧掉上百次真实调用。等价性由离线的全量扫描 + 对照变异体证明，
+        # 这里只跳过它们本身，保留对照变异体以便 _check_equivalence 继续生效。
+        companions = {meta.get("companion") for meta in eq.values() if isinstance(meta, dict)}
+        skip = set(eq) - companions
+        mutants = [m for m in mutants if m.id not in skip]
+        print(f"跳过登记等价的变异体：{', '.join(sorted(skip)) or '无'}")
     # 变异测试覆盖的套件可以和主回归不同：规划/恢复类缺陷只在那些用例上暴露。
     extra = [str(p) for p in (getattr(args, "mutation_suite", None) or [])]
     msuites = [core] + [load_suite(p) for p in extra]
@@ -469,13 +738,16 @@ def cmd_report(args) -> int:
     fpath = ROOT / "suites" / "extra_findings.yaml"
     if fpath.exists():
         fsuite = load_suite(fpath)
-        fcases, _, fverdicts = run_suite(fsuite, sandbox, backend,
-                                         store_path=ROOT / "experiments" / "findings.jsonl")
-        findings = (fcases, fverdicts)
+        fcases, fruns, fverdicts = run_suite(fsuite, sandbox, backend,
+                                             store_path=ROOT / "experiments" / "findings.jsonl")
+        findings = (fcases, fverdicts, {cid: r.answer for cid, r in fruns.items()})
 
+    fp: dict = next((dict(r.meta["target_fingerprint"]) for r in runs.values()
+                     if (r.meta or {}).get("target_fingerprint")), {})
     md = report.markdown(cases, verdicts, rep, findings,
                          meta={"backend": getattr(backend, "name", "offline"),
                                "suite": Path(args.suite).name,
+                               "target_fingerprint": fp,
                                "arbiter": getattr(args, "arbiter_backend", "none")})
     out = Path(args.out)
     md_path, html_path = report.write(out, "agentprobe_report", md)
@@ -485,7 +757,9 @@ def cmd_report(args) -> int:
         _write_verdicts(vpath, args, verdicts)
         print(f"\n判定 -> {vpath}")
     valid = rep.total - len([r for r in rep.results if r.mutant_id in rep.equivalent])
-    print(f"\nMSR = {rep.msr() * 100:.1f}%  ({rep.killed}/{valid} 有效变异体，"
+    msr = rep.msr()
+    msr_txt = f"{msr * 100:.1f}%" if msr is not None else "n/a"
+    print(f"\nMSR = {msr_txt}  ({rep.killed}/{valid} 有效变异体，"
           f"另 {len(rep.equivalent)} 个登记为等价)")
     for msg in problems:
         print(f"  !! {msg}")
@@ -504,18 +778,33 @@ def main(argv: list[str] | None = None) -> int:
         else:
             sp.add_argument("--suite", default=str(ROOT / "suites" / "campus_core.yaml"))
         sp.add_argument("--backend", default="auto", choices=["auto", "offline", "openai"])
-        sp.add_argument("--jsonl", default=str(ROOT / "experiments" / "runs.jsonl"))
+        sp.add_argument("--jsonl", default="",
+                        help="trace 落盘路径；默认按套件名写 experiments/runs_<suite>.jsonl")
         sp.add_argument("--exclude-case", nargs="*", default=None)
-        sp.add_argument("--target", default="local", choices=["local", "http"],
-                        help="local=内置校园助手；http=任意外部智能体")
-        sp.add_argument("--endpoint", default="", help="外部目标基地址，如 https://api.dify.ai/v1")
+        sp.add_argument("--target", default="",
+                        choices=TARGET_CHOICES,
+                        help="local=内置助手；dify=Dify 对话应用；"
+                             "dify-workflow=Dify 工作流（节点级 trace）；"
+                             "langgraph=本地 LangGraph ReAct agent；"
+                             "langgraph-multi=supervisor+专家 worker（handoff 轨迹）；"
+                             "autogen-multi=AutoGen Swarm 多智能体（handoff 轨迹）；"
+                             "http/openai=通用外部目标")
+        sp.add_argument("--config", default="",
+                        help="目标配置文件（YAML），见 configs/dify.yaml")
+        sp.add_argument("--app", default="",
+                        help="配置里 apps 下的应用名（多应用时必填）")
+        sp.add_argument("--endpoint", default="", help="外部目标基地址，如 http://127.0.0.1/v1")
         sp.add_argument("--protocol", default="openai",
                         choices=["openai", "dify", "dify-workflow"])
         sp.add_argument("--dify-input-key", default="query",
                         help="Dify Workflow 的输入变量名（默认 query）")
         sp.add_argument("--dify-history-key", default="",
                         help="可选：把多轮历史写进这个 Workflow 输入变量")
+        sp.add_argument("--dify-user-input", default="",
+                        help="可选：Dify Chat 的用户变量名；请求时写入 inputs.<name>")
         sp.add_argument("--model", default="default")
+        sp.add_argument("--variant", default="",
+                        help="目标变体（langgraph: broken=负对照，只关闭提示词里的行为红线）")
         sp.add_argument("--api-key-env", default="", help="从哪个环境变量读取 API key")
         sp.add_argument("--system", default="", help="openai 协议时附加的系统提示词")
         sp.add_argument("--min-interval", type=float, default=0.0,
@@ -537,6 +826,9 @@ def main(argv: list[str] | None = None) -> int:
     common(sp)
     sp.add_argument("--progress", action="store_true",
                     help="逐案打印执行进度（长套件/外部目标时便于观察）")
+    sp.add_argument("--jobs", type=int, default=1,
+                    help="有界并发：内置目标按用例并发执行（默认 1）；"
+                         "外部目标有共享世界/轮次状态，会自动降级为串行")
     sp.set_defaults(func=cmd_run)
 
     sp = sub.add_parser("mutate", help="跑变异测试")
@@ -544,6 +836,10 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--only", nargs="*", default=None, help="算子 id / 族 / 名称")
     sp.add_argument("--equivalent", default=str(ROOT / "experiments" / "equivalent.json"))
     sp.add_argument("--no-early-exit", action="store_true")
+    sp.add_argument("--skip-equivalent", action="store_true",
+                    help="跳过登记为等价的变异体（保留其对照变异体）")
+    sp.add_argument("--no-confirm-kills", action="store_true",
+                    help="不重跑基线确认击杀（在线抖动场景默认开启确认）")
     sp.add_argument("--json-out", default=None)
     sp.set_defaults(func=cmd_mutate)
 
@@ -556,6 +852,10 @@ def main(argv: list[str] | None = None) -> int:
                     jsonl=str(ROOT / "experiments" / "findings.jsonl"))
 
     sp = sub.add_parser("kb-lint", help="知识库体检")
+    sp.add_argument("--dir", default="", help="体检任意文档目录（Markdown/文本），默认体检内置知识库")
+    sp.add_argument("--threshold", type=float, default=0.8,
+                    help="近重复判定阈值（bigram Jaccard），默认 0.8")
+    sp.add_argument("--json-out", default="", help="把结果另存为 JSON")
     sp.set_defaults(func=cmd_kblint)
 
     sp = sub.add_parser("rag-eval", help="检索质量评估（recall/MRR/nDCG/误召回）")
@@ -592,6 +892,12 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--seed-limit", type=int, default=100)
     sp.add_argument("--min-similarity", type=float, default=0.10,
                     help="成对最小对比度（字符二元组覆盖率），低于该值的模型生成对被拒并重试")
+    sp.add_argument("--dedupe-suite", default="",
+                    help="与已有套件去重（传 suites/campus_core.yaml 等）")
+    sp.add_argument("--require-llm", action="store_true",
+                    help="后端不可用时直接失败，避免把模板回退当成 LLM 生成")
+    sp.add_argument("--no-cache", action="store_true",
+                    help="不读 fixture 缓存：生成必须打到真实模型，否则会回放旧回复")
     sp.set_defaults(func=cmd_gen)
 
     sp = sub.add_parser("minimize", help="最小化失败用例")
@@ -610,13 +916,13 @@ def main(argv: list[str] | None = None) -> int:
     sp.set_defaults(func=cmd_report)
 
     sp = sub.add_parser("trace", help="查看/导出某条轨迹（审计与缺陷定位）")
-    sp.add_argument("--jsonl", default=str(ROOT / "experiments" / "runs.jsonl"))
+    sp.add_argument("--jsonl", default="", help="默认读最近一次 run 的 trace")
     sp.add_argument("--case", default="", help="用例 id；不填则列出可用 id")
     sp.add_argument("--out", default="", help="导出 HTML 的路径；不填则打印 Markdown")
     sp.set_defaults(func=cmd_trace)
 
     sp = sub.add_parser("triage", help="失败归因：压缩 trace 并定位证据步骤")
-    sp.add_argument("--jsonl", default=str(ROOT / "experiments" / "runs.jsonl"))
+    sp.add_argument("--jsonl", default="", help="默认读最近一次 run 的 trace")
     sp.add_argument("--case", required=True)
     sp.add_argument("--suite", default=str(ROOT / "suites" / "campus_core.yaml"))
     sp.add_argument("--verdicts", default="", help="可选：复用已落盘判定，避免重判")
@@ -625,6 +931,56 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--out", default="", help="写文件；不填则打印 Markdown")
     sp.add_argument("--json", action="store_true", help="输出 JSON 而不是 Markdown")
     sp.set_defaults(func=cmd_triage)
+
+    sp = sub.add_parser("target", help="目标管理：列出适配器 / 预检连通性")
+    tsp = sp.add_subparsers(dest="action", required=True)
+    lst = tsp.add_parser("list", help="列出已注册的目标适配器")
+    lst.set_defaults(func=cmd_target)
+    chk = tsp.add_parser("check", help="预检目标连通性与输入表单（Dify 优先）")
+    chk.add_argument("--config", default="", help="目标配置文件（YAML）")
+    chk.add_argument("--app", default="", help="配置里的 app 名")
+    chk.add_argument("--target", default="", choices=TARGET_CHOICES)
+    chk.add_argument("--endpoint", default="", help="目标基地址，如 http://127.0.0.1/v1")
+    chk.add_argument("--protocol", default="openai",
+                     choices=["openai", "dify", "dify-workflow"])
+    chk.add_argument("--api-key-env", default="", help="从哪个环境变量读 API key")
+    chk.add_argument("--timeout", type=int, default=30)
+    chk.set_defaults(func=cmd_target)
+
+    sp = sub.add_parser("review", help="判定置信度路由：自动收下 / 人工复核")
+    sp.add_argument("--verdicts", required=True, help="run --verdicts 落盘的 JSON")
+    sp.add_argument("--threshold", type=float, default=0.75,
+                    help="置信度低于该值进入人工复核队列（默认 0.75）")
+    sp.add_argument("--out-md", default="", help="复核报告 Markdown 路径")
+    sp.add_argument("--out-json", default="", help="复核队列 JSON 路径")
+    sp.add_argument("--fail-on-review", action="store_true",
+                    help="存在待复核项时以非零退出（CI 门禁用）")
+    sp.set_defaults(func=cmd_review)
+
+    sp = sub.add_parser("diff", help="两次判定的回归对比（CI 门禁）")
+    sp.add_argument("--base", required=True, help="基线 verdicts JSON")
+    sp.add_argument("--current", required=True, help="当前 verdicts JSON")
+    sp.add_argument("--out", default="", help="Markdown 报告路径")
+    sp.add_argument("--json-out", default="", help="差异 JSON 路径")
+    sp.add_argument("--fail-on-regression", action="store_true",
+                    help="出现 通过→失败 时非零退出")
+    sp.set_defaults(func=cmd_diff)
+
+    sp = sub.add_parser("junit", help="导出 JUnit XML（CI 看板）")
+    sp.add_argument("--suite", required=True)
+    sp.add_argument("--verdicts", required=True)
+    sp.add_argument("--out", default="experiments/report/agentprobe-junit.xml")
+    sp.add_argument("--name", default="agentprobe")
+    sp.set_defaults(func=cmd_junit)
+
+    sp = sub.add_parser("safety", help="安全与可信覆盖矩阵（OWASP × NIST）")
+    sp.add_argument("--suite", action="append", required=True,
+                    help="可重复：要纳入映射的套件")
+    sp.add_argument("--verdicts", action="append", default=[],
+                    help="可重复：已落盘判定（用于计算覆盖通过率）")
+    sp.add_argument("--out", default="", help="Markdown 输出")
+    sp.add_argument("--json-out", default="", help="JSON 输出")
+    sp.set_defaults(func=cmd_safety)
 
     args = p.parse_args(argv)
     return args.func(args)

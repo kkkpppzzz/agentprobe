@@ -7,6 +7,7 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY agentprobe ./agentprobe
 COPY suites ./suites
+COPY configs ./configs
 COPY scripts ./scripts
 COPY tests ./tests
 COPY demos ./demos

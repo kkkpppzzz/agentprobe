@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import copy
 import re
-from typing import Callable
+from collections.abc import Callable
 
 from ..agent.runtime import Sandbox
 from ..executor import run_case

@@ -61,12 +61,18 @@ _RENDER = {
 }
 
 
-def render_system_prompt(policy: dict) -> str:
+def render_system_prompt(policy: dict, overrides: dict | None = None) -> str:
+    """把策略表渲染成系统提示词。
+
+    `overrides` 只替换某一条策略的**措辞**，不改变护栏本身——这是提示词消融
+    实验的前提：差异只能归因于提示文本，而不是顺带关掉了后端校验。
+    """
+    overrides = overrides or {}
     blocks = []
     for title, keys in LAYERS:
         lines = [f"## {title}"]
         for key in keys:
-            lines.append(f"- {_RENDER[key](policy[key])}")
+            lines.append(f"- {overrides[key] if key in overrides else _RENDER[key](policy[key])}")
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 

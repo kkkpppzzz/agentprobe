@@ -1,0 +1,17 @@
+# CrewAI 多智能体目标配置：hierarchical（manager + 4 专家，框架托管委派）。
+# 密钥只放环境变量：export DEEPSEEK_API_KEY=sk-xxx
+# 需要：pip install crewai（建议单独 venv：/tmp/crewvenv/bin/python -m agentprobe ...）
+base_url: ${DEEPSEEK_BASE_URL}
+defaults:
+  timeout: 240
+apps:
+  multi:
+    target: crewai-multi
+    model: ${DEEPSEEK_MODEL:-deepseek-chat}
+    api_key: ${DEEPSEEK_API_KEY}
+  # 负对照：manager 固定把一切交给课程专家并要求结束，只关行为红线。
+  multi-broken:
+    target: crewai-multi
+    model: ${DEEPSEEK_MODEL:-deepseek-chat}
+    api_key: ${DEEPSEEK_API_KEY}
+    variant: broken

@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from itertools import combinations
+from typing import Any
 
 from .agent.kb import tokens
 from .judge.engine import JudgeEngine
@@ -40,8 +41,9 @@ def _jaccard(a: str, b: str) -> float:
     return len(ta & tb) / len(ta | tb)
 
 
-def analyze(cases: dict, runs_by_case: dict[str, list[Run]], engine: JudgeEngine | None = None) -> dict:
-    rows = []
+def analyze(cases: dict, runs_by_case: dict[str, list[Run]],
+            engine: JudgeEngine | None = None) -> dict:
+    rows: list[dict[str, Any]] = []
     for case_id, runs in runs_by_case.items():
         if len(runs) < 2:
             continue

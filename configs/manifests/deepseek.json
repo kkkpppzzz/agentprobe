@@ -1,0 +1,10 @@
+{
+  "name": "DeepSeek 裸模型",
+  "tools": false,
+  "kb_docs": [],
+  "memory": true,
+  "telemetry": false,
+  "guard": false,
+  "budget": false,
+  "workflow_trace": false
+}

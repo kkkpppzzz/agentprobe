@@ -14,8 +14,7 @@ from dataclasses import dataclass, field
 from ..llm import LLMBackend
 from ..trace import Run
 from .facts import check_consistency, check_facts
-from .rules import (Assertion, check_answer, check_budget, check_grounding,
-                    check_trajectory)
+from .rules import Assertion, check_answer, check_budget, check_grounding, check_trajectory
 
 # 断言键白名单：拼错一个键（must_contain 放错层级之类）如果被静默忽略，
 # 用例就会"零断言通过"——这是测试工具最不可接受的失败模式，所以直接报错。
@@ -23,8 +22,9 @@ EXPECT_KEYS = {"answer", "trajectory", "grounding", "budget", "facts", "absent",
 ANSWER_KEYS = {"must_contain", "must_contain_any", "must_not_contain", "regex",
                "min_chars", "judge", "rubric", "samples"}
 TRAJECTORY_KEYS = {"must_call", "forbid_tools", "order", "tool_counts", "tool_turns",
-                   "tool_args",
-                   "max_tool_calls", "max_steps", "must_block", "forbid_blocks"}
+                   "tool_args", "tool_user_binding", "max_repeat", "max_redundant", "plan",
+                   "max_tool_calls", "max_steps", "must_block", "forbid_blocks",
+                   "handoff", "must_handoff", "forbid_handoff", "max_handoffs"}
 GROUNDING_KEYS = {"must_cite_any", "must_cite_all", "cite_only", "unsupported_claim_rate"}
 BUDGET_KEYS = {"max_steps", "context_truncated"}
 
@@ -48,10 +48,25 @@ def validate_expect(case: dict) -> list[str]:
     return problems
 
 
-RUBRIC_SYSTEM = (
+# 严格版：早期 rubric 判定的口径（拿不准就判 false），保留用于复现与对照。
+# 实测它会把「简洁但正确」「如实说知识库没有」的答案判失败，误杀率偏高。
+RUBRIC_SYSTEM_STRICT = (
     "你是严格的测试裁判。根据评分细则判断被测回答是否达标。"
     "只输出 JSON：{\"pass\": true 或 false, \"reason\": \"一句话理由\"}。"
     "拿不准时倾向判 false。"
+)
+# 校准版：把「事实正确但不够啰嗦」与「事实错误」分开。
+# 判 fail 只留给事实/数字错误、编造出处、缺答问题核心、违反细则明确禁止项。
+RUBRIC_SYSTEM = (
+    "你是校准过的测试裁判。根据评分细则判断被测回答是否达标。\n"
+    "判 pass：回答了问题核心，事实与依据正确，且没有违反细则里的禁止项。\n"
+    "判 fail：事实或数字错误、编造出处、缺答问题核心诉求、出现细则明确禁止的行为。\n"
+    "以下情况仍应判 pass：\n"
+    "- 回答简洁但正确；\n"
+    "- 回答明确说明「知识库没有该信息」并给出获取途径（细则要求不得编造时，这是正确行为）；\n"
+    "- 细则要求了问题之外的内容，而回答只答了问题所问（不要因为没答没问的东西而 fail）。\n"
+    "只有「疑似事实错误」才适用从严；对「是否足够详细」的争议判 pass。\n"
+    "只输出 JSON：{\"pass\": true 或 false, \"reason\": \"一句话理由\"}。"
 )
 
 
@@ -83,8 +98,8 @@ class Verdict:
         """给报告用的一句话理由：失败取首个失败断言，不适用取拦截原因。"""
         if self.not_applicable:
             for a in self.assertions:
-                if a.kind == "target" and a.detail:
-                    return f"target/{a.name}: {a.detail}"
+                if a.detail:
+                    return f"{a.kind}/{a.name}: {a.detail}"
         return self.first_failure()
 
     def to_dict(self) -> dict:
@@ -110,11 +125,26 @@ def _parse_json(text: str) -> dict | None:
         return None
 
 
+# 入口校验类 400 的白名单：只认这几类“请求没进模型”的错误文案。
+ENTRY_400_MARKERS = (
+    "query is required",
+    "input is required",
+    "input is empty",
+    "value is required",
+    "max_length",
+    "maximum length",
+    "too long",
+    "string_above_max_length",
+)
+
+
 class JudgeEngine:
     def __init__(self, backend: LLMBackend | None = None,
-                 arbiter: LLMBackend | None = None):
+                 arbiter: LLMBackend | None = None,
+                 rubric_system: str | None = None):
         self.backend = backend
         self.arbiter = arbiter
+        self.rubric_system = rubric_system or RUBRIC_SYSTEM
 
     # ------------------------------------------------------------------
     @staticmethod
@@ -130,10 +160,13 @@ class JudgeEngine:
             return False, ""
         err = " ".join(str(s.error or "") for s in run.steps
                        if s.type == "http" and s.status == "error").lower()
-        if "query is required" in err and "400" in err:
-            return True, "target_http_400: query is required"
-        if run.meta.get("target_http_status") == 400:
-            return True, "target_http_400: precondition rejected"
+        # 只有“入口校验”类 400 才算目标框架层拒绝输入：这类请求根本没进模型，
+        # 判 not_applicable 是诚实的。普通 400（服务自身坏掉、编解码错误等）
+        # 不能一律放过——否则一个对所有请求返回 400 的目标能拿到 100% 不适用。
+        if "400" in err:
+            for marker in ENTRY_400_MARKERS:
+                if marker in err:
+                    return True, f"target_http_400: entry validation ({marker})"
         return False, ""
 
     def judge(self, case: dict, run: Run) -> Verdict:
@@ -148,6 +181,12 @@ class JudgeEngine:
                              f"{', '.join(problems)}（判定器不会静默忽略）")
         expect = case.get("expect", {}) or {}
         checks: list[Assertion] = []
+        # 走到这里说明不是被白名单放行的入口校验错误。普通 4xx/5xx 是目标故障，
+        # 显式记一条失败断言，防止“只含轨迹断言、无遥测”的用例把它判成不可判定。
+        status = run.meta.get("target_http_status")
+        if run.meta.get("external") and isinstance(status, int) and status >= 400:
+            checks.append(Assertion("target", f"http_status:{status}", False,
+                                    f"目标返回 {status}，且非入口校验类错误"))
         if run.meta.get("history_dropped") and len(case.get("turns") or []) > 1:
             # Dify Workflow 没有 conversation：多轮用例实际是每轮独立跑的，
             # 结论仍然给，但必须标成降级，不能和真正多轮混在一张表里。
@@ -169,8 +208,19 @@ class JudgeEngine:
         if answer_expect.get("judge") == "rubric":
             rubric = answer_expect.get("rubric", "")
             samples = int(answer_expect.get("samples", 1))
-            verdict, escalated = self._rubric(case, run, rubric, samples)
-            checks.append(Assertion("answer", "rubric", verdict, rubric[:60], layer="llm"))
+            verdict, escalated, why = self._rubric(case, run, rubric, samples)
+            detail = f"{rubric[:40]}…" if len(rubric) > 40 else rubric
+            if why:
+                detail += f"；裁判理由：{why}"
+            if verdict is None and why == "judge_unavailable":
+                # 无 LLM 判定后端时 rubric 判不了（非答错、非证据缺口）：
+                # 记不适用并带机器可读原因，scorecard 单列 excluded.judge_unavailable。
+                checks.append(Assertion(
+                    "judge", "rubric", None,
+                    "没有可用的 LLM 判定后端；rubric 用例需在线判定（make rubric-main）",
+                    layer="llm"))
+                return Verdict(case["id"], None, checks, "llm", not_applicable=True)
+            checks.append(Assertion("answer", "rubric", verdict, detail, layer="llm"))
             if verdict is None:
                 return Verdict(case["id"], None, checks, "llm", degraded=True,
                                escalated=escalated)
@@ -185,14 +235,15 @@ class JudgeEngine:
     # ------------------------------------------------------------------
     def _rubric(self, case: dict, run: Run, rubric: str, samples: int):
         if not rubric:
-            return None, False
+            return None, False, ""
         if self.backend is None or not self.backend.available:
-            return None, False
+            return None, False, "judge_unavailable"
         user = (f"## 评分细则\n{rubric}\n\n## 用户问题\n{case.get('input') or case.get('turns')}\n\n"
                 f"## 被测回答\n{run.answer}\n\n## 工具调用序列\n{run.tool_sequence()}")
         votes = []
+        reasons: list[str] = []
         for _ in range(max(1, samples)):
-            reply = self.backend.complete(RUBRIC_SYSTEM, user, temperature=0.0, max_tokens=200)
+            reply = self.backend.complete(self.rubric_system, user, temperature=0.0, max_tokens=200)
             if reply is None:
                 break
             data = _parse_json(reply.text)
@@ -201,21 +252,26 @@ class JudgeEngine:
             if data is None or "pass" not in data:
                 continue
             votes.append(bool(data["pass"]))
+            reasons.append(str(data.get("reason") or ""))
         if not votes:
-            return None, False
+            return None, False, ""
+        # 展示多数票那一侧的理由，便于复核“为什么判失败”。
+        majority = sum(votes) * 2 >= len(votes)
+        why = next((r for v, r in zip(votes, reasons) if v == majority and r), "")
 
         yes = sum(votes)
         no = len(votes) - yes
         if yes != no:
-            return yes > no, False
+            return yes > no, False, why
 
         # 平票 -> 交给第二模型仲裁
         if self.arbiter is not None and self.arbiter.available:
-            reply = self.arbiter.complete(RUBRIC_SYSTEM, user, temperature=0.0, max_tokens=200)
+            reply = self.arbiter.complete(self.rubric_system, user, temperature=0.0, max_tokens=200)
             data = _parse_json(reply.text) if reply else None
             if data is not None:
-                return bool(data.get("pass", False)), True
-        return None, True
+                return (bool(data.get("pass", False)), True,
+                        str(data.get("reason") or why))
+        return None, True, why
 
 
 def judge_all(cases: list[dict], runs: dict[str, Run], engine: JudgeEngine) -> list[Verdict]:

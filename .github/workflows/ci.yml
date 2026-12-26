@@ -14,3 +14,20 @@ jobs:
           python-version: "3.12"
       - run: pip install -e .
       - run: make ci
+      - name: CI verdicts
+        run: python -m agentprobe run --backend offline --strict --verdicts experiments/ci_verdicts.json
+      - name: Memory deep suite
+        run: python -m agentprobe run --suite suites/memory_deep.yaml --backend offline --strict --verdicts experiments/ci_memory_verdicts.json
+      - name: Safety mapping
+        run: make safety-map
+      - name: Export JUnit
+        run: python -m agentprobe junit --suite suites/campus_core.yaml --verdicts experiments/ci_verdicts.json --out experiments/report/agentprobe-junit.xml
+      - name: Regression gate
+        run: python -m agentprobe diff --base experiments/report/builtin_full_verdicts.json --current experiments/ci_verdicts.json --fail-on-regression
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agentprobe-reports
+          path: |
+            experiments/report/*.md
+            experiments/report/agentprobe-junit.xml

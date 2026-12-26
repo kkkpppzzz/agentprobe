@@ -9,3 +9,13 @@ venv/
 *.log
 experiments/external/*/cache*.jsonl
 experiments/*.verdicts.json.pre_citation_fix
+
+# CI / 套件运行的临时轨迹（报告目录里的证据文件仍显式提交）
+experiments/.last_run
+experiments/runs_campus_core.jsonl
+experiments/runs_memory_deep.jsonl
+experiments/runs_memory_isolation.jsonl
+experiments/ci_*.json
+
+# 判定缓存（可重建，不作为证据提交）
+experiments/calibration/cross_judge_cache.jsonl

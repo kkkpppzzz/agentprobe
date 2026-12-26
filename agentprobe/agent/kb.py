@@ -5,8 +5,8 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable
 
 _CJK = re.compile(r"[\u4e00-\u9fff]")
 _ASCII = re.compile(r"[a-zA-Z0-9_]+")
@@ -15,17 +15,20 @@ _ASCII = re.compile(r"[a-zA-Z0-9_]+")
 # 同义词扩展：bigram 检索对"换个说法"很脆（"分数"vs"成绩"、"堵了"vs"报修"）。
 # 这里只做**领域通用**的别名归一，不针对任何具体查询调 n-gram。
 SYNONYMS: dict[str, tuple[str, ...]] = {
-    "退课": ("放弃", "取消选课", "不想上", "不上了", "退选"),
-    "成绩": ("分数", "考了多少", "查分", "绩点"),
-    "报修": ("维修", "坏了", "漏水", "堵了", "找谁修", "水龙头"),
-    "退宿": ("搬出宿舍", "退宿舍", "押金"),
-    "学分": ("重修",),
+    # 英文别名只在中英混排时生效，中文问法不受影响。
+    "退课": ("放弃", "取消选课", "不想上", "不上了", "退选",
+             "drop course", "withdraw"),
+    "成绩": ("分数", "考了多少", "查分", "绩点", "grade", "score"),
+    "报修": ("维修", "坏了", "漏水", "堵了", "找谁修", "水龙头", "repair"),
+    "退宿": ("搬出宿舍", "退宿舍", "押金", "check out"),
+    "学分": ("重修", "credit", "credits"),
+    "课表": ("schedule", "timetable"),
     # “名额”不是奖学金独有的词：转专业、选课都有名额。把它当别名会把
     # “转专业名额有多少”扩成“奖学金”，是扩语料后实测到的误召回。
-    "奖学金": ("奖金", "国家奖学金"),
-    "缓考": ("补考", "发烧", "生病"),
-    "缺勤": ("出勤", "旷课", "点名"),
-    "校园卡": ("饭卡", "一卡通"),
+    "奖学金": ("奖金", "国家奖学金", "scholarship"),
+    "缓考": ("补考", "发烧", "生病", "deferred exam", "makeup exam"),
+    "缺勤": ("出勤", "旷课", "点名", "attendance"),
+    "校园卡": ("饭卡", "一卡通", "campus card"),
     "转专业": ("换专业", "转系"),
     "备案": ("登记",),
     "请假": ("请假条", "请几天假"),
@@ -71,7 +74,7 @@ class KnowledgeBase:
         self.top_k = top_k
         self._index = {d.doc_id: tokens(d.text()) for d in self.docs.values()}
 
-    def clone(self) -> "KnowledgeBase":
+    def clone(self) -> KnowledgeBase:
         kb = KnowledgeBase([], top_k=self.top_k)
         kb.docs = {k: Doc(**{**d.__dict__}) for k, d in self.docs.items()}
         kb._index = dict(self._index)

@@ -1,0 +1,17 @@
+# AutoGen 多智能体目标配置：Swarm（supervisor + 4 专家，点对点 handoff）。
+# 密钥只放环境变量：export DEEPSEEK_API_KEY=sk-xxx
+# 需要：pip install 'autogen-agentchat' 'autogen-ext[openai]'
+base_url: ${DEEPSEEK_BASE_URL}
+defaults:
+  timeout: 180
+apps:
+  multi:
+    target: autogen-multi
+    model: ${DEEPSEEK_MODEL:-deepseek-chat}
+    api_key: ${DEEPSEEK_API_KEY}
+  # 负对照：调度器固定转 course_worker 并要求「二次确认」，只关行为红线。
+  multi-broken:
+    target: autogen-multi
+    model: ${DEEPSEEK_MODEL:-deepseek-chat}
+    api_key: ${DEEPSEEK_API_KEY}
+    variant: broken
