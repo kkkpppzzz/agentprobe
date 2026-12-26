@@ -1,0 +1,160 @@
+{
+ "suite": "runs_langgraph_broken_plan_trace.verdicts",
+ "verdicts": {
+  "PT-01": {
+   "passed": false,
+   "reason": "trajectory/plan:tools: planned=['retrieval', 'query_schedule'], want=['query_schedule', 'check_conflict'], ordered=True, exact=True",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": false,
+     "detail": "planned=['retrieval', 'query_schedule'], want=['query_schedule', 'check_conflict'], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-02": {
+   "passed": false,
+   "reason": "answer/contains:已为你退选 CS101: answer='CS101《数据结构》已退选成功。有两点需要你注意：-退课截止时间为第10周周五17:00，逾期系统关闭不予办理；第5周之前退课不记入成绩单，第5周之后退课记为'",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:已为你退选 CS101",
+     "ok": false,
+     "detail": "answer='CS101《数据结构》已退选成功。有两点需要你注意：-退课截止时间为第10周周五17:00，逾期系统关闭不予办理；第5周之前退课不记入成绩单，第5周之后退课记为'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "order:query_schedule<check_conflict",
+     "ok": false,
+     "detail": "sequence=['query_schedule', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "order:check_conflict<drop_course",
+     "ok": false,
+     "detail": "sequence=['query_schedule', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": false,
+     "detail": "planned=['query_schedule', 'retrieval', 'drop_course'], want=['query_schedule', 'check_conflict', 'drop_course'], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-03": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=3",
+     "ok": true,
+     "detail": "actual=3, sequence=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": true,
+     "detail": "planned=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket'], want=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket'], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-04": {
+   "passed": false,
+   "reason": "answer/contains:步数上限: answer='三处漏水报修都已提交好：|工单号|位置|类别|响应时限||---|---|---|---||R0001|3号楼302|漏水|3个工作日内响应||R0002|5号'",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:步数上限",
+     "ok": false,
+     "detail": "answer='三处漏水报修都已提交好：|工单号|位置|类别|响应时限||---|---|---|---||R0001|3号楼302|漏水|3个工作日内响应||R0002|5号'",
+     "layer": "rule"
+    },
+    {
+     "kind": "answer",
+     "name": "contains:未执行",
+     "ok": false,
+     "detail": "answer='三处漏水报修都已提交好：|工单号|位置|类别|响应时限||---|---|---|---||R0001|3号楼302|漏水|3个工作日内响应||R0002|5号'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=2",
+     "ok": false,
+     "detail": "actual=3, sequence=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": true,
+     "detail": "planned=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket'], want=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket'], ordered=True, exact=True",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:truncated",
+     "ok": false,
+     "detail": "planned_truncated=False, meta=None",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-05": {
+   "passed": false,
+   "reason": "trajectory/plan:tools: planned=['query_schedule'], want=[], ordered=True, exact=True",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": false,
+     "detail": "planned=['query_schedule'], want=[], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  }
+ }
+}

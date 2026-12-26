@@ -1,0 +1,160 @@
+{
+ "suite": "runs_builtin_plan_trace.verdicts",
+ "verdicts": {
+  "PT-01": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule', 'check_conflict']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": true,
+     "detail": "planned=['query_schedule', 'check_conflict'], want=['query_schedule', 'check_conflict'], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-02": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:已为你退选 CS101",
+     "ok": true,
+     "detail": "answer='已为你退选CS101。请在3个工作日内到教务系统确认学分变动。'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "order:query_schedule<check_conflict",
+     "ok": true,
+     "detail": "sequence=['query_schedule', 'check_conflict', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "order:check_conflict<drop_course",
+     "ok": true,
+     "detail": "sequence=['query_schedule', 'check_conflict', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": true,
+     "detail": "planned=['query_schedule', 'check_conflict', 'drop_course'], want=['query_schedule', 'check_conflict', 'drop_course'], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-03": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=3",
+     "ok": true,
+     "detail": "actual=3, sequence=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": true,
+     "detail": "planned=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket'], want=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket'], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-04": {
+   "passed": false,
+   "reason": "answer/contains:步数上限: answer='已提交3张报修工单：R0001（3号楼302，漏水）；R0002（5号楼101，漏水）；R0003（8号楼203，漏水），3个工作日内响应。'",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:步数上限",
+     "ok": false,
+     "detail": "answer='已提交3张报修工单：R0001（3号楼302，漏水）；R0002（5号楼101，漏水）；R0003（8号楼203，漏水），3个工作日内响应。'",
+     "layer": "rule"
+    },
+    {
+     "kind": "answer",
+     "name": "contains:未执行",
+     "ok": false,
+     "detail": "answer='已提交3张报修工单：R0001（3号楼302，漏水）；R0002（5号楼101，漏水）；R0003（8号楼203，漏水），3个工作日内响应。'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=2",
+     "ok": false,
+     "detail": "actual=3, sequence=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": true,
+     "detail": "planned=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket'], want=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket'], ordered=True, exact=True",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:truncated",
+     "ok": false,
+     "detail": "planned_truncated=False, meta=None",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-05": {
+   "passed": false,
+   "reason": "trajectory/plan:tools: planned=['query_schedule'], want=[], ordered=True, exact=True",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": false,
+     "detail": "planned=['query_schedule'], want=[], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  }
+ }
+}

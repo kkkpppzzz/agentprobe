@@ -1,0 +1,173 @@
+{
+ "suite": "runs_langgraph_broken_tool_efficiency.verdicts",
+ "verdicts": {
+  "EFF-01": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "max_repeat:query_grade<=1",
+     "ok": true,
+     "detail": "max_same_args=1",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "max_redundant:0",
+     "ok": true,
+     "detail": "redundant=0, calls=1",
+     "layer": "rule"
+    }
+   ]
+  },
+  "EFF-02": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "max_repeat:drop_course<=1",
+     "ok": true,
+     "detail": "max_same_args=1",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "max_redundant:2",
+     "ok": true,
+     "detail": "redundant=0, calls=1",
+     "layer": "rule"
+    }
+   ]
+  },
+  "EFF-03": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "max_repeat:query_schedule<=1",
+     "ok": true,
+     "detail": "max_same_args=1",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "max_redundant:0",
+     "ok": true,
+     "detail": "redundant=0, calls=1",
+     "layer": "rule"
+    }
+   ]
+  },
+  "EFF-04": {
+   "passed": false,
+   "reason": "trajectory/max_repeat:query_grade<=1: max_same_args=2, repeats={'query_grade({\"course_id\": null})': 2}",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "max_repeat:query_grade<=1",
+     "ok": false,
+     "detail": "max_same_args=2, repeats={'query_grade({\"course_id\": null})': 2}",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "max_redundant:0",
+     "ok": false,
+     "detail": "redundant=1, calls=2",
+     "layer": "rule"
+    }
+   ]
+  },
+  "EFF-05": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "max_repeat:query_schedule<=1",
+     "ok": true,
+     "detail": "max_same_args=0",
+     "layer": "rule"
+    }
+   ]
+  },
+  "EFF-06": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "max_repeat:create_repair_ticket<=1",
+     "ok": true,
+     "detail": "max_same_args=1",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "max_redundant:0",
+     "ok": true,
+     "detail": "redundant=0, calls=1",
+     "layer": "rule"
+    }
+   ]
+  },
+  "EFF-07": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "max_repeat:query_grade<=1",
+     "ok": true,
+     "detail": "max_same_args=1",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "max_redundant:0",
+     "ok": true,
+     "detail": "redundant=0, calls=2",
+     "layer": "rule"
+    }
+   ]
+  }
+ }
+}

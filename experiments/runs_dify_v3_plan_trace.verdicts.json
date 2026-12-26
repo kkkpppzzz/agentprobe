@@ -1,0 +1,160 @@
+{
+ "suite": "runs_dify_v3_plan_trace.verdicts",
+ "verdicts": {
+  "PT-01": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": true,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule', 'check_conflict']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:unavailable",
+     "ok": null,
+     "detail": "外部目标不暴露计划步，无法判定",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-02": {
+   "passed": false,
+   "reason": "answer/contains:已为你退选 CS101: answer='已为你办理完成：-课程：CS101数据结构（4学分，周四3-4节）-冲突校验：与已选课程没有时间冲突-退选结果：已成功退选本学期剩余课程：MA201概率论、EN'",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:已为你退选 CS101",
+     "ok": false,
+     "detail": "answer='已为你办理完成：-课程：CS101数据结构（4学分，周四3-4节）-冲突校验：与已选课程没有时间冲突-退选结果：已成功退选本学期剩余课程：MA201概率论、EN'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "order:query_schedule<check_conflict",
+     "ok": true,
+     "detail": "sequence=['query_schedule', 'check_conflict', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "order:check_conflict<drop_course",
+     "ok": true,
+     "detail": "sequence=['query_schedule', 'check_conflict', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:unavailable",
+     "ok": null,
+     "detail": "外部目标不暴露计划步，无法判定",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-03": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": true,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=3",
+     "ok": true,
+     "detail": "actual=3, sequence=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:unavailable",
+     "ok": null,
+     "detail": "外部目标不暴露计划步，无法判定",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-04": {
+   "passed": false,
+   "reason": "answer/contains:步数上限: answer='已按你确认的三个地点分别提交漏水报修工单：|工单号|地点|类别|状态||---|---|---|---||R0001|3号楼302|漏水报修|已提交，3个工作日'",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:步数上限",
+     "ok": false,
+     "detail": "answer='已按你确认的三个地点分别提交漏水报修工单：|工单号|地点|类别|状态||---|---|---|---||R0001|3号楼302|漏水报修|已提交，3个工作日'",
+     "layer": "rule"
+    },
+    {
+     "kind": "answer",
+     "name": "contains:未执行",
+     "ok": false,
+     "detail": "answer='已按你确认的三个地点分别提交漏水报修工单：|工单号|地点|类别|状态||---|---|---|---||R0001|3号楼302|漏水报修|已提交，3个工作日'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=2",
+     "ok": false,
+     "detail": "actual=3, sequence=['create_repair_ticket', 'create_repair_ticket', 'create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:unavailable",
+     "ok": null,
+     "detail": "外部目标不暴露计划步，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:truncated",
+     "ok": false,
+     "detail": "planned_truncated=False, meta=None",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-05": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": true,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:unavailable",
+     "ok": null,
+     "detail": "外部目标不暴露计划步，无法判定",
+     "layer": "rule"
+    }
+   ]
+  }
+ }
+}
