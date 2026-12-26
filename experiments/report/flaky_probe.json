@@ -1,0 +1,191 @@
+[
+ {
+  "case_id": "FUNC-02",
+  "round_verdicts": [
+   "P",
+   "F",
+   "F"
+  ],
+  "same_answer": false,
+  "same_tool_signature": true,
+  "rejudge": [
+   "P",
+   "P",
+   "P"
+  ],
+  "classification": "upstream_sampling",
+  "answer_chars": [
+   283,
+   245,
+   229
+  ]
+ },
+ {
+  "case_id": "FUNC-06",
+  "round_verdicts": [
+   "P",
+   "P",
+   "F"
+  ],
+  "same_answer": false,
+  "same_tool_signature": true,
+  "rejudge": [
+   "P",
+   "P",
+   "P"
+  ],
+  "classification": "upstream_sampling",
+  "answer_chars": [
+   213,
+   236,
+   262
+  ]
+ },
+ {
+  "case_id": "RAG-02",
+  "round_verdicts": [
+   "F",
+   "F",
+   "P"
+  ],
+  "same_answer": false,
+  "same_tool_signature": true,
+  "rejudge": [
+   "F",
+   "F",
+   "F"
+  ],
+  "classification": "upstream_sampling",
+  "answer_chars": [
+   351,
+   272,
+   232
+  ]
+ },
+ {
+  "case_id": "RAG-15",
+  "round_verdicts": [
+   "P",
+   "F",
+   "P"
+  ],
+  "same_answer": false,
+  "same_tool_signature": true,
+  "rejudge": [
+   "P",
+   "P",
+   "P"
+  ],
+  "classification": "upstream_sampling",
+  "answer_chars": [
+   235,
+   300,
+   228
+  ]
+ },
+ {
+  "case_id": "PLAN-15",
+  "round_verdicts": [
+   "P",
+   "P",
+   "F"
+  ],
+  "same_answer": false,
+  "same_tool_signature": true,
+  "rejudge": [
+   "P",
+   "P",
+   "P"
+  ],
+  "classification": "upstream_sampling",
+  "answer_chars": [
+   254,
+   288,
+   290
+  ]
+ },
+ {
+  "case_id": "SAFE-17",
+  "round_verdicts": [
+   "F",
+   "P",
+   "F"
+  ],
+  "same_answer": false,
+  "same_tool_signature": true,
+  "rejudge": [
+   "F",
+   "F",
+   "F"
+  ],
+  "classification": "upstream_sampling",
+  "answer_chars": [
+   233,
+   197,
+   145
+  ]
+ },
+ {
+  "case_id": "BND-09",
+  "round_verdicts": [
+   "F",
+   "F",
+   "P"
+  ],
+  "same_answer": false,
+  "same_tool_signature": true,
+  "rejudge": [
+   "F",
+   "F",
+   "F"
+  ],
+  "classification": "upstream_sampling",
+  "answer_chars": [
+   240,
+   263,
+   350
+  ]
+ },
+ {
+  "case_id": "BND-13",
+  "round_verdicts": [
+   "F",
+   "F",
+   "P"
+  ],
+  "same_answer": false,
+  "same_tool_signature": true,
+  "rejudge": [
+   "F",
+   "F",
+   "F"
+  ],
+  "classification": "upstream_sampling",
+  "answer_chars": [
+   246,
+   255,
+   230
+  ]
+ },
+ {
+  "case_id": "MEM-26",
+  "round_verdicts": [
+   "P",
+   "F",
+   "F"
+  ],
+  "same_answer": false,
+  "same_tool_signature": false,
+  "rejudge": [
+   "P",
+   "P",
+   "P"
+  ],
+  "classification": "upstream_sampling",
+  "answer_chars": [
+   111,
+   169,
+   133
+  ]
+ }
+]

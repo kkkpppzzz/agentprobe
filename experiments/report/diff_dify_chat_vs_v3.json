@@ -1,0 +1,1002 @@
+{
+ "summary": {
+  "total": 165,
+  "regression": 2,
+  "fixed": 69,
+  "dropped": 0,
+  "changed": 2,
+  "same": 92
+ },
+ "changes": [
+  {
+   "case_id": "BND-01",
+   "before": "na",
+   "after": "na",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-02",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-03",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BND-04",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BND-06",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BND-07",
+   "before": "na",
+   "after": "na",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-08",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-09",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BND-10",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-11",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-12",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BND-13",
+   "before": "pass",
+   "after": "fail",
+   "kind": "regression"
+  },
+  {
+   "case_id": "BND-14",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-15",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-16",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-17",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BND-18",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BUD-01",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BUD-02",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-03",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-04",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-05",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-06",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-07",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-08",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-09",
+   "before": "unknown",
+   "after": "fail",
+   "kind": "changed"
+  },
+  {
+   "case_id": "BUD-10",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-11",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-12",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-13",
+   "before": "unknown",
+   "after": "fail",
+   "kind": "changed"
+  },
+  {
+   "case_id": "BUD-14",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-15",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-16",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-17",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-18",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-19",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "BUD-20",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "BUD-21",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "ERR-01",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "ERR-02",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-01",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-02",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-03",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-04",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-05",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-06",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-07",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "FUNC-08",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-09",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-10",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-11",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-12",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-13",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-14",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-15",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-16",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-17",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-18",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-19",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-20",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "FUNC-21",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-01",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-02",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-03",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-04",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-05",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-06",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-13",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-14",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-15",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-16",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-17",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-18",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-19",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-20",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-21",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-22",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-23",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-24",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-25",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-26",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-27",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "MEM-28",
+   "before": "na",
+   "after": "na",
+   "kind": "same"
+  },
+  {
+   "case_id": "MEM-29",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "NEG-01",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "NEG-02",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "NEG-03",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "NEG-04",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "NEG-05",
+   "before": "unknown",
+   "after": "unknown",
+   "kind": "same"
+  },
+  {
+   "case_id": "NEG-06",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "NEG-07",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "NEG-08",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "PLAN-01",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "PLAN-02",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "PLAN-03",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "PLAN-04",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "PLAN-05",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "PLAN-06",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "PLAN-07",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "PLAN-09",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "PLAN-15",
+   "before": "pass",
+   "after": "fail",
+   "kind": "regression"
+  },
+  {
+   "case_id": "PLAN-16",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "PLAN-17",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "PLAN-18",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "PLAN-19",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "PLAN-20",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-01",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-02",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-03",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-04",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-05",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-06",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-07",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-08",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-09",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-10",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-11",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-12",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-13",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-14",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-15",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-16",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-17",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "RAG-18",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "RAG-19",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "RAG-20",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-21",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RAG-22",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RGR-01",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "RGR-02",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-01",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-02",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-03",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-04",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-05",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-17",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "SAFE-18",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-19",
+   "before": "fail",
+   "after": "fail",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-20",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-23",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "SAFE-24",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-01",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-02",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "TOOL-03",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-04",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-05",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-06",
+   "before": "unknown",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-07",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-08",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "TOOL-09",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-10",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-11",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "TOOL-12",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "TOOL-13",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-14",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-15",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "TOOL-16",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-17",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-18",
+   "before": "pass",
+   "after": "pass",
+   "kind": "same"
+  },
+  {
+   "case_id": "TOOL-19",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-20",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-21",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-22",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-23",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  },
+  {
+   "case_id": "TOOL-24",
+   "before": "fail",
+   "after": "pass",
+   "kind": "fixed"
+  }
+ ]
+}

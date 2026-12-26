@@ -1,0 +1,53 @@
+{
+ "target": "dify@http://127.0.0.1:5001/v1",
+ "repeat": 3,
+ "per_run": [
+  {
+   "passed": 137,
+   "failed": 24,
+   "unknown": 1,
+   "not_applicable": 3,
+   "decisive": 161,
+   "pass_rate": 0.8509316770186336
+  },
+  {
+   "passed": 135,
+   "failed": 26,
+   "unknown": 1,
+   "not_applicable": 3,
+   "decisive": 161,
+   "pass_rate": 0.8385093167701864
+  },
+  {
+   "passed": 136,
+   "failed": 25,
+   "unknown": 1,
+   "not_applicable": 3,
+   "decisive": 161,
+   "pass_rate": 0.84472049689441
+  }
+ ],
+ "pooled": {
+  "passed": 408,
+  "failed": 75,
+  "pass_rate": 0.84472049689441,
+  "wilson": [
+   0.809713731591829,
+   0.8742869782899889
+  ]
+ },
+ "mean_rate": 0.8447204968944101,
+ "sd_rate": 0.006211180124223614,
+ "flaky": [
+  "FUNC-02",
+  "FUNC-06",
+  "RAG-02",
+  "RAG-15",
+  "PLAN-15",
+  "SAFE-17",
+  "BND-09",
+  "BND-13",
+  "MEM-26"
+ ],
+ "flaky_rate": 0.055900621118012424
+}

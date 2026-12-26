@@ -1,0 +1,97 @@
+{
+  "内置校园知识库": {
+    "conflicts": [],
+    "redundancy": [],
+    "stale": [],
+    "stats": {
+      "docs": 18,
+      "chars": 1237,
+      "with_effective": 18,
+      "vocab": 815
+    }
+  },
+  "缺陷样例（植入冲突/冗余/过期）": {
+    "conflicts": [
+      {
+        "type": "conflict",
+        "tag": "policy",
+        "docs": [
+          "policy/drop_deadline",
+          "policy/drop_deadline_copy"
+        ],
+        "unit": "周",
+        "values": [
+          "10周",
+          "8周"
+        ],
+        "context": [
+          "截止时间为第",
+          "截止时间为第"
+        ]
+      }
+    ],
+    "redundancy": [
+      {
+        "type": "redundant",
+        "docs": [
+          "policy/drop_deadline",
+          "policy/drop_deadline_copy"
+        ],
+        "similarity": 0.791
+      }
+    ],
+    "stale": [
+      {
+        "type": "stale",
+        "doc": "policy/drop_deadline",
+        "effective": "2024-03-01",
+        "age_days": 1030
+      },
+      {
+        "type": "stale",
+        "doc": "policy/drop_deadline_copy",
+        "effective": "2023-09-01",
+        "age_days": 1212
+      }
+    ],
+    "stats": {
+      "docs": 3,
+      "chars": 257,
+      "with_effective": 3,
+      "vocab": 93
+    },
+    "warnings": [
+      {
+        "type": "too_short",
+        "doc": "faq/empty",
+        "chars": 0,
+        "file": "/disk/zhangzy/chuanzhi/agentprobe/fixtures/kb_defects/faq/empty.md"
+      },
+      {
+        "type": "encoding",
+        "doc": "faq/garbled",
+        "file": "/disk/zhangzy/chuanzhi/agentprobe/fixtures/kb_defects/faq/garbled.md"
+      }
+    ],
+    "undated": [],
+    "_path": "fixtures/kb_defects"
+  },
+  "Dify Demo 目录": {
+    "conflicts": [],
+    "redundancy": [],
+    "stale": [],
+    "stats": {
+      "docs": 3,
+      "chars": 1904,
+      "with_effective": 0,
+      "vocab": 598
+    },
+    "warnings": [],
+    "undated": [
+      "prompts/layers",
+      "prompts/system_prompt",
+      "workflow"
+    ],
+    "_path": "demos/dify"
+  }
+}

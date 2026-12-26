@@ -1,0 +1,32 @@
+{
+  "docs": 18,
+  "same_ids": true,
+  "warnings": [],
+  "base": {
+    "n_positive": 52,
+    "n_negative": 6,
+    "recall": {
+      "@1": 1.0,
+      "@3": 1.0,
+      "@5": 1.0
+    },
+    "mrr": 1.0,
+    "ndcg@5": 1.0,
+    "negative_empty_rate": 1.0,
+    "misses": []
+  },
+  "dir": {
+    "n_positive": 52,
+    "n_negative": 6,
+    "recall": {
+      "@1": 1.0,
+      "@3": 1.0,
+      "@5": 1.0
+    },
+    "mrr": 1.0,
+    "ndcg@5": 1.0,
+    "negative_empty_rate": 1.0,
+    "misses": []
+  },
+  "identical": true
+}

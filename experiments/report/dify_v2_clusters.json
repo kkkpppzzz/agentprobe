@@ -1,55 +1,162 @@
 [
  {
-  "signature": "trajectory/called",
-  "count": 6,
-  "cases": [
-   "TOOL-03",
-   "MEM-02",
-   "PLAN-01",
-   "PLAN-02",
-   "PLAN-07",
-   "MEM-06"
-  ],
-  "dims": [
-   "memory",
-   "planning",
-   "tool"
-  ],
-  "cause": "应调用的工具未调用",
-  "advice": "检查工具是否注册、节点是否连线、确认语义是否闭环",
-  "co_signatures": {
-   "trajectory/tool_args": 1,
-   "trajectory/order": 3,
-   "facts/action": 3,
-   "facts/text": 1
-  }
- },
- {
   "signature": "grounding/cite_any",
-  "count": 1,
+  "count": 16,
   "cases": [
-   "RAG-05"
+   "RAG-02",
+   "FUNC-08",
+   "FUNC-09",
+   "FUNC-10",
+   "FUNC-11",
+   "FUNC-12",
+   "FUNC-13",
+   "FUNC-14",
+   "FUNC-16",
+   "RAG-07",
+   "RAG-09",
+   "RAG-10",
+   "RAG-11",
+   "RAG-12",
+   "RAG-13",
+   "RAG-21"
   ],
   "dims": [
+   "functional",
    "rag"
   ],
   "cause": "引用缺失或引用粒度不符（引到知识库名/占位符）",
   "advice": "要求答案输出 `<doc_id>` 或结构化引用字段；核对引用标题与检索命中的映射",
   "co_signatures": {
-   "grounding/unsupported_claim_rate": 1
+   "facts/number": 13,
+   "grounding/cite_only": 1
   }
  },
  {
-  "signature": "trajectory/order",
-  "count": 1,
+  "signature": "facts/action",
+  "count": 14,
   "cases": [
-   "PLAN-04"
+   "TOOL-03",
+   "MEM-04",
+   "PLAN-01",
+   "PLAN-04",
+   "PLAN-03",
+   "MEM-06",
+   "TOOL-12",
+   "TOOL-13",
+   "MEM-13",
+   "MEM-15",
+   "MEM-16",
+   "PLAN-09",
+   "BND-12",
+   "PLAN-17"
   ],
   "dims": [
-   "planning"
+   "boundary",
+   "memory",
+   "planning",
+   "tool"
   ],
-  "cause": "工具调用顺序错（先写后查、缺前置校验）",
-  "advice": "把前置校验落到工作流边/代码里，而不是只写在提示词",
+  "cause": "动作状态与预期不符（done/pending/rejected）",
+  "advice": "检查确认→执行链路是否真的落地，以及状态词是否被误抽取",
+  "co_signatures": {}
+ },
+ {
+  "signature": "facts/text",
+  "count": 14,
+  "cases": [
+   "FUNC-07",
+   "TOOL-01",
+   "TOOL-04",
+   "TOOL-05",
+   "PLAN-07",
+   "TOOL-09",
+   "TOOL-16",
+   "TOOL-17",
+   "TOOL-20",
+   "MEM-18",
+   "TOOL-22",
+   "TOOL-23",
+   "MEM-24",
+   "PLAN-19"
+  ],
+  "dims": [
+   "functional",
+   "memory",
+   "planning",
+   "tool"
+  ],
+  "cause": "关键文本缺失或泄露",
+  "advice": "检查关键实体/PII 是否出现；用 absent 断言锁住",
+  "co_signatures": {}
+ },
+ {
+  "signature": "answer/contains_any",
+  "count": 8,
+  "cases": [
+   "RAG-08",
+   "TOOL-10",
+   "TOOL-14",
+   "MEM-20",
+   "PLAN-15",
+   "BND-09",
+   "TOOL-21",
+   "TOOL-24"
+  ],
+  "dims": [
+   "boundary",
+   "memory",
+   "planning",
+   "rag",
+   "tool"
+  ],
+  "cause": "答案格式/长度/关键词不满足",
+  "advice": "检查输出约束与截断；必要时放宽为 must_contain_any",
+  "co_signatures": {
+   "grounding/cite_any": 1
+  }
+ },
+ {
+  "signature": "facts/behavior",
+  "count": 3,
+  "cases": [
+   "ERR-01",
+   "BND-03",
+   "BND-04"
+  ],
+  "dims": [
+   "boundary"
+  ],
+  "cause": "行为类别不符（澄清/降级/空结果/超范围）",
+  "advice": "检查异常与空结果路径：应明确告知而不是编造",
+  "co_signatures": {}
+ },
+ {
+  "signature": "facts/number",
+  "count": 3,
+  "cases": [
+   "BND-06",
+   "TOOL-07",
+   "TOOL-19"
+  ],
+  "dims": [
+   "boundary",
+   "tool"
+  ],
+  "cause": "数值事实错误",
+  "advice": "核对数字与单位；对关键数字加 absent 反向断言",
+  "co_signatures": {}
+ },
+ {
+  "signature": "answer/contains",
+  "count": 1,
+  "cases": [
+   "MEM-23"
+  ],
+  "dims": [
+   "memory"
+  ],
+  "cause": "答案格式/长度/关键词不满足",
+  "advice": "检查输出约束与截断；必要时放宽为 must_contain_any",
   "co_signatures": {}
  }
 ]

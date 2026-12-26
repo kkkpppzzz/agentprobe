@@ -1,0 +1,19 @@
+{
+ "targets": [
+  "builtin",
+  "dify_v3",
+  "langgraph",
+  "langgraph_broken"
+ ],
+ "suites": [
+  "campus_core",
+  "memory_deep",
+  "tool_efficiency",
+  "plan_trace"
+ ],
+ "broken_tags": [
+  "safety",
+  "rag"
+ ],
+ "repeats": 1
+}

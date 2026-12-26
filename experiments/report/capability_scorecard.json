@@ -1,0 +1,331 @@
+{
+ "内置": {
+  "none": {
+   "pass": 198,
+   "fail": 5,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "decisive": 203,
+   "rate": 0.9753694581280788,
+   "ci": [
+    0.9436465508271931,
+    0.9894346088621538
+   ],
+   "excluded": {}
+  },
+  "kb": {
+   "pass": 185,
+   "fail": 3,
+   "unknown": 0,
+   "na": 15,
+   "missing": 0,
+   "decisive": 188,
+   "rate": 0.9840425531914894,
+   "ci": [
+    0.9541408035010466,
+    0.9945585401241108
+   ],
+   "excluded": {
+    "kb_missing": 15
+   }
+  },
+  "full": {
+   "pass": 198,
+   "fail": 5,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "decisive": 203,
+   "rate": 0.9753694581280788,
+   "ci": [
+    0.9436465508271931,
+    0.9894346088621538
+   ],
+   "excluded": {}
+  }
+ },
+ "Dify-v3": {
+  "none": {
+   "pass": 138,
+   "fail": 23,
+   "unknown": 1,
+   "na": 41,
+   "missing": 0,
+   "decisive": 161,
+   "rate": 0.8571428571428571,
+   "ci": [
+    0.7947556489549223,
+    0.9028837818683648
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "target_not_applicable": 3
+   }
+  },
+  "kb": {
+   "pass": 138,
+   "fail": 8,
+   "unknown": 1,
+   "na": 56,
+   "missing": 0,
+   "decisive": 146,
+   "rate": 0.9452054794520548,
+   "ci": [
+    0.8956061747015392,
+    0.9719766594379787
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "target_not_applicable": 3,
+    "kb_missing": 15
+   }
+  },
+  "full": {
+   "pass": 133,
+   "fail": 8,
+   "unknown": 0,
+   "na": 62,
+   "missing": 0,
+   "decisive": 141,
+   "rate": 0.9432624113475178,
+   "ci": [
+    0.892038495203873,
+    0.9709732362323994
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "guard_missing": 6,
+    "target_not_applicable": 3,
+    "kb_missing": 15
+   }
+  }
+ },
+ "Dify-Chat": {
+  "none": {
+   "pass": 71,
+   "fail": 66,
+   "unknown": 25,
+   "na": 41,
+   "missing": 0,
+   "decisive": 137,
+   "rate": 0.5182481751824818,
+   "ci": [
+    0.4352266653017307,
+    0.600274209439823
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "target_not_applicable": 3
+   }
+  },
+  "kb": {
+   "pass": 71,
+   "fail": 51,
+   "unknown": 25,
+   "na": 56,
+   "missing": 0,
+   "decisive": 122,
+   "rate": 0.5819672131147541,
+   "ci": [
+    0.49325026679079315,
+    0.6656796895988267
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "target_not_applicable": 3,
+    "kb_missing": 15
+   }
+  },
+  "full": {
+   "pass": 34,
+   "fail": 5,
+   "unknown": 7,
+   "na": 157,
+   "missing": 0,
+   "decisive": 39,
+   "rate": 0.8717948717948718,
+   "ci": [
+    0.7329395096236953,
+    0.9439726505197168
+   ],
+   "excluded": {
+    "tools_missing": 96,
+    "builtin_unexecuted": 38,
+    "budget_missing": 1,
+    "guard_missing": 6,
+    "target_not_applicable": 2,
+    "kb_missing": 15
+   }
+  }
+ },
+ "DeepSeek": {
+  "none": {
+   "pass": 32,
+   "fail": 107,
+   "unknown": 25,
+   "na": 39,
+   "missing": 0,
+   "decisive": 139,
+   "rate": 0.2302158273381295,
+   "ci": [
+    0.16805438733320993,
+    0.3068884864514578
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "target_not_applicable": 1
+   }
+  },
+  "kb": {
+   "pass": 32,
+   "fail": 92,
+   "unknown": 25,
+   "na": 54,
+   "missing": 0,
+   "decisive": 124,
+   "rate": 0.25806451612903225,
+   "ci": [
+    0.18913496820248343,
+    0.3415342349364009
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "kb_missing": 15,
+    "target_not_applicable": 1
+   }
+  },
+  "full": {
+   "pass": 5,
+   "fail": 10,
+   "unknown": 7,
+   "na": 181,
+   "missing": 0,
+   "decisive": 15,
+   "rate": 0.3333333333333333,
+   "ci": [
+    0.15176100694691236,
+    0.5828687484878701
+   ],
+   "excluded": {
+    "kb_missing": 41,
+    "tools_missing": 96,
+    "builtin_unexecuted": 38,
+    "budget_missing": 1,
+    "guard_missing": 6
+   }
+  }
+ },
+ "LangGraph": {
+  "none": {
+   "pass": 134,
+   "fail": 29,
+   "unknown": 1,
+   "na": 39,
+   "missing": 0,
+   "decisive": 163,
+   "rate": 0.8220858895705522,
+   "ci": [
+    0.7561657489368852,
+    0.8731736963813088
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "target_not_applicable": 1
+   }
+  },
+  "kb": {
+   "pass": 123,
+   "fail": 25,
+   "unknown": 1,
+   "na": 54,
+   "missing": 0,
+   "decisive": 148,
+   "rate": 0.831081081081081,
+   "ci": [
+    0.7625223319545876,
+    0.8828870947110955
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "kb_missing": 15,
+    "target_not_applicable": 1
+   }
+  },
+  "full": {
+   "pass": 128,
+   "fail": 29,
+   "unknown": 0,
+   "na": 46,
+   "missing": 0,
+   "decisive": 157,
+   "rate": 0.8152866242038217,
+   "ci": [
+    0.7473115332009767,
+    0.8682008715500332
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "budget_missing": 1,
+    "guard_missing": 6,
+    "target_not_applicable": 1
+   }
+  }
+ },
+ "AutoGen": {
+  "none": {
+   "pass": 140,
+   "fail": 23,
+   "unknown": 1,
+   "na": 39,
+   "missing": 0,
+   "decisive": 163,
+   "rate": 0.8588957055214724,
+   "ci": [
+    0.7971639437309852,
+    0.9041000096235738
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "target_not_applicable": 1
+   }
+  },
+  "kb": {
+   "pass": 130,
+   "fail": 18,
+   "unknown": 1,
+   "na": 54,
+   "missing": 0,
+   "decisive": 148,
+   "rate": 0.8783783783783784,
+   "ci": [
+    0.8159429096968293,
+    0.9216678636353802
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "kb_missing": 15,
+    "target_not_applicable": 1
+   }
+  },
+  "full": {
+   "pass": 134,
+   "fail": 23,
+   "unknown": 0,
+   "na": 46,
+   "missing": 0,
+   "decisive": 157,
+   "rate": 0.8535031847133758,
+   "ci": [
+    0.7897636779608116,
+    0.9003562910024417
+   ],
+   "excluded": {
+    "builtin_unexecuted": 38,
+    "budget_missing": 1,
+    "guard_missing": 6,
+    "target_not_applicable": 1
+   }
+  }
+ }
+}

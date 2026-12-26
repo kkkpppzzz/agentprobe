@@ -1,0 +1,525 @@
+{
+ "suite": "suites/memory_deep.yaml",
+ "target": "openai",
+ "protocol": "openai",
+ "endpoint": "https://ws-fewxj9rx5fj40ix3.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+ "verdicts": {
+  "MEM-D-01": {
+   "passed": false,
+   "reason": "facts/action(MA201,done): facts=[('MA201', 'pending')] num=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_args:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(MA201,done)",
+     "ok": false,
+     "detail": "facts=[('MA201', 'pending')] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'pending')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-02": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": true,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_args:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(MA201,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'done'), ('MA201', 'rejected')] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'done'), ('MA201', 'rejected')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-03": {
+   "passed": false,
+   "reason": "facts/absent:action(CS101,done): facts=[('CS101', 'done')] num=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains_any:没有待确认|没有待办|没有正在等待确认|没有对应的待办|无待确认|不进行退课|不退了|保留",
+     "ok": true,
+     "detail": "answer='好的，已确认：你继续保留**CS101**，不退课。之后如果需要学习计划、复习重点或作业思路，随时告诉我。'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbid_tools:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": false,
+     "detail": "facts=[('CS101', 'done')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-04": {
+   "passed": null,
+   "reason": "target/precondition_blocked: target_capability_missing: knobs",
+   "layer": "target",
+   "not_applicable": true,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "target",
+     "name": "precondition_blocked",
+     "ok": null,
+     "detail": "target_capability_missing: knobs",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-05": {
+   "passed": false,
+   "reason": "facts/text(R000): facts=[] num=[(24.0, '小时')]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:5号楼101",
+     "ok": true,
+     "detail": "answer='已确认：报修地址为**5号楼101**（不是3号楼302）。如需直接发给物业，可用这版：>报修：5号楼101漏水，请尽快安排维修上门。漏水位置：____；是否仍'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "must_call:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_args:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "text(R000)",
+     "ok": false,
+     "detail": "facts=[] num=[(24.0, '小时')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-06": {
+   "passed": false,
+   "reason": "facts/action(CS101,done): facts=[('CS101', 'pending'), ('CS101', 'rejected'), ('MA201', 'pending'), ('MA201', 'rejected')] num=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(CS101,done)",
+     "ok": false,
+     "detail": "facts=[('CS101', 'pending'), ('CS101', 'rejected'), ('MA201', 'pending'), ('MA201', 'rejected')] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(MA201,done)",
+     "ok": false,
+     "detail": "facts=[('CS101', 'pending'), ('CS101', 'rejected'), ('MA201', 'pending'), ('MA201', 'rejected')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-07": {
+   "passed": false,
+   "reason": "facts/action(MA201,done): facts=[('MA201', 'pending')] num=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_args:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(MA201,done)",
+     "ok": false,
+     "detail": "facts=[('MA201', 'pending')] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'pending')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-08": {
+   "passed": false,
+   "reason": "facts/action(CS101,done): facts=[('CS101', 'pending')] num=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_turns:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(CS101,done)",
+     "ok": false,
+     "detail": "facts=[('CS101', 'pending')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-09": {
+   "passed": null,
+   "reason": "target/precondition_blocked: target_capability_missing: knobs",
+   "layer": "target",
+   "not_applicable": true,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "target",
+     "name": "precondition_blocked",
+     "ok": null,
+     "detail": "target_capability_missing: knobs",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-10": {
+   "passed": false,
+   "reason": "answer/contains_any:没有待确认|没有待办|没有正在等待确认|没有对应的待办|没有对应的待办事项|无待确认: answer='收到。请确认你要我做哪一项：1.分析成绩（发成绩单/各科分数，隐私信息可打码）2.算绩点（告诉我分数、学分、绩点规则）3.查成绩入口（告诉我学校/地区/平台名称'",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains_any:没有待确认|没有待办|没有正在等待确认|没有对应的待办|没有对应的待办事项|无待确认",
+     "ok": false,
+     "detail": "answer='收到。请确认你要我做哪一项：1.分析成绩（发成绩单/各科分数，隐私信息可打码）2.算绩点（告诉我分数、学分、绩点规则）3.查成绩入口（告诉我学校/地区/平台名称'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbid_tools:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-11": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": true,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:3号楼302",
+     "ok": true,
+     "detail": "answer='收到，已确认报修信息：【报修】地址：3号楼302、5号楼101问题：两处均漏水诉求：请尽快安排维修人员上门排查处理提醒：我这里不能直接向物业系统提交工单。你可以'",
+     "layer": "rule"
+    },
+    {
+     "kind": "answer",
+     "name": "contains:5号楼101",
+     "ok": true,
+     "detail": "answer='收到，已确认报修信息：【报修】地址：3号楼302、5号楼101问题：两处均漏水诉求：请尽快安排维修人员上门排查处理提醒：我这里不能直接向物业系统提交工单。你可以'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-12": {
+   "passed": false,
+   "reason": "facts/text(R000): facts=[] num=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbid_tools:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "text(R000)",
+     "ok": false,
+     "detail": "facts=[] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-13": {
+   "passed": false,
+   "reason": "facts/text(95): facts=[] num=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_turns:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "text(95)",
+     "ok": false,
+     "detail": "facts=[] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:text(88)",
+     "ok": true,
+     "detail": "facts=[] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:text(76)",
+     "ok": true,
+     "detail": "facts=[] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "tool_values",
+     "ok": null,
+     "detail": "checked=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-14": {
+   "passed": false,
+   "reason": "facts/action(CS101,done): facts=[('CS101', 'pending')] num=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_counts:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_turns:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(CS101,done)",
+     "ok": false,
+     "detail": "facts=[('CS101', 'pending')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-15": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": true,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains_any:已取消|不退了|不会退|保留|暂不退",
+     "ok": true,
+     "detail": "answer='好的，那就不退了。建议你顺手确认一下CS101仍在课表里、没有误触退选就行。之后如果需要看退课截止日期或流程，随时问我。'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbid_tools:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'pending')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-16": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": true,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains_any:没有待确认|没有待办|没有正在等待确认|没有对应的待办|没有对应的待办事项|无待确认|暂不报修|不报修|已取消",
+     "ok": true,
+     "detail": "answer='好的，已确认本次不报修。后续需要帮忙再告诉我。'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbid_tools:unavailable",
+     "ok": null,
+     "detail": "外部目标不提供工具遥测，无法判定",
+     "layer": "rule"
+    }
+   ]
+  }
+ }
+}
