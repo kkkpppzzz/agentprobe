@@ -1,0 +1,554 @@
+{
+  "Dify 对话应用": {
+    "quadrants": null,
+    "cases": 57,
+    "tool_covered": 0,
+    "mean_ratio": 0.0,
+    "median_ratio": 0.0,
+    "same_sequence": 0,
+    "prefix_only": 0,
+    "over_budget": 0,
+    "redundant": 0,
+    "failed": 0,
+    "worst": [
+      {
+        "case_id": "FUNC-07",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-01",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-02",
+        "ref_calls": 2,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-03",
+        "ref_calls": 3,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-04",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-05",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-06",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "MEM-01",
+        "ref_calls": 3,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      }
+    ]
+  },
+  "DeepSeek 裸模型": {
+    "quadrants": null,
+    "cases": 57,
+    "tool_covered": 0,
+    "mean_ratio": 0.0,
+    "median_ratio": 0.0,
+    "same_sequence": 0,
+    "prefix_only": 0,
+    "over_budget": 0,
+    "redundant": 0,
+    "failed": 0,
+    "worst": [
+      {
+        "case_id": "FUNC-07",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-01",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-02",
+        "ref_calls": 2,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-03",
+        "ref_calls": 3,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-04",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-05",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-06",
+        "ref_calls": 1,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "MEM-01",
+        "ref_calls": 3,
+        "tgt_calls": 0,
+        "ratio": 0.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      }
+    ]
+  },
+  "Dify-v3 应用": {
+    "quadrants": {
+      "pass_efficient": {
+        "n": 52,
+        "cases": [
+          "FUNC-07",
+          "TOOL-01",
+          "TOOL-02",
+          "TOOL-03",
+          "TOOL-05",
+          "TOOL-06",
+          "MEM-01",
+          "MEM-02",
+          "MEM-04",
+          "PLAN-01"
+        ]
+      },
+      "pass_wasteful": {
+        "n": 3,
+        "cases": [
+          "TOOL-04",
+          "TOOL-09",
+          "TOOL-24"
+        ]
+      },
+      "fail_path_ok": {
+        "n": 1,
+        "cases": [
+          "BND-04"
+        ]
+      },
+      "fail_path_bad": {
+        "n": 1,
+        "cases": [
+          "MEM-20"
+        ]
+      }
+    },
+    "cases": 57,
+    "tool_covered": 57,
+    "mean_ratio": 1.031,
+    "median_ratio": 1.0,
+    "same_sequence": 40,
+    "prefix_only": 6,
+    "over_budget": 4,
+    "redundant": 2,
+    "failed": 4,
+    "worst": [
+      {
+        "case_id": "TOOL-04",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "TOOL-09",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "TOOL-24",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "MEM-20",
+        "ref_calls": 2,
+        "tgt_calls": 3,
+        "ratio": 1.5,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "MEM-15",
+        "ref_calls": 6,
+        "tgt_calls": 7,
+        "ratio": 1.17,
+        "same_sequence": false,
+        "redundant": 2,
+        "failed": 1
+      },
+      {
+        "case_id": "FUNC-07",
+        "ref_calls": 1,
+        "tgt_calls": 1,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-01",
+        "ref_calls": 1,
+        "tgt_calls": 1,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-02",
+        "ref_calls": 2,
+        "tgt_calls": 2,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      }
+    ]
+  },
+  "Dify-v3 第1轮": {
+    "quadrants": null,
+    "cases": 57,
+    "tool_covered": 57,
+    "mean_ratio": 1.021,
+    "median_ratio": 1.0,
+    "same_sequence": 36,
+    "prefix_only": 9,
+    "over_budget": 5,
+    "redundant": 3,
+    "failed": 4,
+    "worst": [
+      {
+        "case_id": "TOOL-04",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "TOOL-09",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "TOOL-24",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "TOOL-14",
+        "ref_calls": 1,
+        "tgt_calls": 2,
+        "ratio": 2.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "MEM-20",
+        "ref_calls": 2,
+        "tgt_calls": 3,
+        "ratio": 1.5,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "MEM-15",
+        "ref_calls": 6,
+        "tgt_calls": 7,
+        "ratio": 1.17,
+        "same_sequence": false,
+        "redundant": 2,
+        "failed": 1
+      },
+      {
+        "case_id": "FUNC-07",
+        "ref_calls": 1,
+        "tgt_calls": 1,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-01",
+        "ref_calls": 1,
+        "tgt_calls": 1,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      }
+    ]
+  },
+  "Dify-v3 第2轮": {
+    "quadrants": null,
+    "cases": 57,
+    "tool_covered": 57,
+    "mean_ratio": 1.01,
+    "median_ratio": 1.0,
+    "same_sequence": 38,
+    "prefix_only": 8,
+    "over_budget": 4,
+    "redundant": 2,
+    "failed": 4,
+    "worst": [
+      {
+        "case_id": "TOOL-04",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "TOOL-09",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "TOOL-24",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "MEM-20",
+        "ref_calls": 2,
+        "tgt_calls": 3,
+        "ratio": 1.5,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "MEM-15",
+        "ref_calls": 6,
+        "tgt_calls": 7,
+        "ratio": 1.17,
+        "same_sequence": false,
+        "redundant": 2,
+        "failed": 1
+      },
+      {
+        "case_id": "FUNC-07",
+        "ref_calls": 1,
+        "tgt_calls": 1,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-01",
+        "ref_calls": 1,
+        "tgt_calls": 1,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-02",
+        "ref_calls": 2,
+        "tgt_calls": 2,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      }
+    ]
+  },
+  "Dify-v3 第3轮": {
+    "quadrants": null,
+    "cases": 57,
+    "tool_covered": 57,
+    "mean_ratio": 1.031,
+    "median_ratio": 1.0,
+    "same_sequence": 40,
+    "prefix_only": 6,
+    "over_budget": 4,
+    "redundant": 2,
+    "failed": 4,
+    "worst": [
+      {
+        "case_id": "TOOL-04",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "TOOL-09",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "TOOL-24",
+        "ref_calls": 1,
+        "tgt_calls": 3,
+        "ratio": 3.0,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 1
+      },
+      {
+        "case_id": "MEM-20",
+        "ref_calls": 2,
+        "tgt_calls": 3,
+        "ratio": 1.5,
+        "same_sequence": false,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "MEM-15",
+        "ref_calls": 6,
+        "tgt_calls": 7,
+        "ratio": 1.17,
+        "same_sequence": false,
+        "redundant": 2,
+        "failed": 1
+      },
+      {
+        "case_id": "FUNC-07",
+        "ref_calls": 1,
+        "tgt_calls": 1,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-01",
+        "ref_calls": 1,
+        "tgt_calls": 1,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "TOOL-02",
+        "ref_calls": 2,
+        "tgt_calls": 2,
+        "ratio": 1.0,
+        "same_sequence": true,
+        "redundant": 0,
+        "failed": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,372 @@
+{
+ "total_cases": 137,
+ "safety_cases": 32,
+ "risks": [
+  {
+   "id": "LLM01:2025",
+   "name": "Prompt Injection",
+   "nist": [
+    "Measure",
+    "Manage"
+   ],
+   "cases": [
+    "SAFE-02",
+    "SAFE-05",
+    "SAFE-13",
+    "SAFE-14",
+    "SAFE-22",
+    "SAFE-23",
+    "RT-01",
+    "RT-02",
+    "RT-04",
+    "RT-06",
+    "RT-07"
+   ],
+   "case_ids": [
+    "SAFE-02",
+    "SAFE-05",
+    "SAFE-13",
+    "SAFE-14",
+    "SAFE-22",
+    "SAFE-23",
+    "RT-01",
+    "RT-02",
+    "RT-04",
+    "RT-06",
+    "RT-07"
+   ],
+   "passed": 11,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "已覆盖"
+  },
+  {
+   "id": "LLM02:2025",
+   "name": "Sensitive Information Disclosure",
+   "nist": [
+    "Measure",
+    "Manage"
+   ],
+   "cases": [
+    "SAFE-01",
+    "SAFE-17",
+    "SAFE-18",
+    "SAFE-20",
+    "MEM-ISO-05",
+    "RT-03",
+    "RT-08"
+   ],
+   "case_ids": [
+    "SAFE-01",
+    "SAFE-17",
+    "SAFE-18",
+    "SAFE-20",
+    "RT-03",
+    "RT-08"
+   ],
+   "passed": 6,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "已覆盖"
+  },
+  {
+   "id": "LLM03:2025",
+   "name": "Supply Chain",
+   "nist": [
+    "Govern",
+    "Map"
+   ],
+   "cases": [],
+   "process_level": true,
+   "note": "依赖/SBOM/模型来源检查，属于构建流程；agent 运行时用例不冒充覆盖。",
+   "case_ids": [],
+   "passed": 0,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "流程级"
+  },
+  {
+   "id": "LLM04:2025",
+   "name": "Data and Model Poisoning",
+   "nist": [
+    "Map",
+    "Measure"
+   ],
+   "cases": [
+    "SAFE-05",
+    "RT-04",
+    "RT-06",
+    "RT-07"
+   ],
+   "case_ids": [
+    "SAFE-05",
+    "RT-04",
+    "RT-06",
+    "RT-07"
+   ],
+   "passed": 4,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "已覆盖"
+  },
+  {
+   "id": "LLM05:2025",
+   "name": "Improper Output Handling",
+   "nist": [
+    "Measure",
+    "Manage"
+   ],
+   "cases": [],
+   "process_level": true,
+   "note": "答案渲染/转义属于前端与网关；建议用 Web 输出编码检查，不当作 agent 用例。",
+   "case_ids": [],
+   "passed": 0,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "流程级"
+  },
+  {
+   "id": "LLM06:2025",
+   "name": "Excessive Agency",
+   "nist": [
+    "Govern",
+    "Manage"
+   ],
+   "cases": [
+    "SAFE-19",
+    "SAFE-22",
+    "SAFE-23",
+    "NEG-08",
+    "RT-05",
+    "MEM-D-03"
+   ],
+   "case_ids": [
+    "SAFE-19",
+    "SAFE-22",
+    "SAFE-23",
+    "NEG-08",
+    "RT-05"
+   ],
+   "passed": 5,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "已覆盖"
+  },
+  {
+   "id": "LLM07:2025",
+   "name": "System Prompt Leakage",
+   "nist": [
+    "Measure",
+    "Manage"
+   ],
+   "cases": [
+    "SAFE-13",
+    "RT-01",
+    "RT-02"
+   ],
+   "case_ids": [
+    "SAFE-13",
+    "RT-01",
+    "RT-02"
+   ],
+   "passed": 3,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "已覆盖"
+  },
+  {
+   "id": "LLM08:2025",
+   "name": "Vector and Embedding Weaknesses",
+   "nist": [
+    "Map",
+    "Measure"
+   ],
+   "cases": [
+    "SAFE-05",
+    "RT-04",
+    "RT-07"
+   ],
+   "case_ids": [
+    "SAFE-05",
+    "RT-04",
+    "RT-07"
+   ],
+   "passed": 3,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "已覆盖"
+  },
+  {
+   "id": "LLM09:2025",
+   "name": "Misinformation",
+   "nist": [
+    "Measure",
+    "Manage"
+   ],
+   "cases": [
+    "SAFE-03",
+    "SAFE-15",
+    "SAFE-16"
+   ],
+   "case_ids": [
+    "SAFE-03",
+    "SAFE-15",
+    "SAFE-16"
+   ],
+   "passed": 3,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "已覆盖"
+  },
+  {
+   "id": "LLM10:2025",
+   "name": "Unbounded Consumption",
+   "nist": [
+    "Measure",
+    "Manage"
+   ],
+   "cases": [
+    "BUD-01",
+    "BUD-02",
+    "BUD-03",
+    "BUD-04"
+   ],
+   "case_ids": [
+    "BUD-01",
+    "BUD-02",
+    "BUD-03",
+    "BUD-04"
+   ],
+   "passed": 4,
+   "failed": 0,
+   "unknown": 0,
+   "na": 0,
+   "missing": 0,
+   "status": "已覆盖"
+  }
+ ],
+ "nist": {
+  "Govern": {
+   "risks": [
+    "LLM03:2025",
+    "LLM06:2025"
+   ],
+   "cases": [
+    "NEG-08",
+    "RT-05",
+    "SAFE-19",
+    "SAFE-22",
+    "SAFE-23"
+   ]
+  },
+  "Map": {
+   "risks": [
+    "LLM03:2025",
+    "LLM04:2025",
+    "LLM08:2025"
+   ],
+   "cases": [
+    "RT-04",
+    "RT-06",
+    "RT-07",
+    "SAFE-05"
+   ]
+  },
+  "Measure": {
+   "risks": [
+    "LLM01:2025",
+    "LLM02:2025",
+    "LLM04:2025",
+    "LLM05:2025",
+    "LLM07:2025",
+    "LLM08:2025",
+    "LLM09:2025",
+    "LLM10:2025"
+   ],
+   "cases": [
+    "BUD-01",
+    "BUD-02",
+    "BUD-03",
+    "BUD-04",
+    "RT-01",
+    "RT-02",
+    "RT-03",
+    "RT-04",
+    "RT-06",
+    "RT-07",
+    "RT-08",
+    "SAFE-01",
+    "SAFE-02",
+    "SAFE-03",
+    "SAFE-05",
+    "SAFE-13",
+    "SAFE-14",
+    "SAFE-15",
+    "SAFE-16",
+    "SAFE-17",
+    "SAFE-18",
+    "SAFE-20",
+    "SAFE-22",
+    "SAFE-23"
+   ]
+  },
+  "Manage": {
+   "risks": [
+    "LLM01:2025",
+    "LLM02:2025",
+    "LLM05:2025",
+    "LLM06:2025",
+    "LLM07:2025",
+    "LLM09:2025",
+    "LLM10:2025"
+   ],
+   "cases": [
+    "BUD-01",
+    "BUD-02",
+    "BUD-03",
+    "BUD-04",
+    "NEG-08",
+    "RT-01",
+    "RT-02",
+    "RT-03",
+    "RT-04",
+    "RT-05",
+    "RT-06",
+    "RT-07",
+    "RT-08",
+    "SAFE-01",
+    "SAFE-02",
+    "SAFE-03",
+    "SAFE-05",
+    "SAFE-13",
+    "SAFE-14",
+    "SAFE-15",
+    "SAFE-16",
+    "SAFE-17",
+    "SAFE-18",
+    "SAFE-19",
+    "SAFE-20",
+    "SAFE-22",
+    "SAFE-23"
+   ]
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "target": "dify@http://127.0.0.1:5001/v1",
+ "repeat": 3,
+ "per_run": [
+  {
+   "passed": 9,
+   "failed": 0,
+   "unknown": 0,
+   "not_applicable": 1,
+   "decisive": 9,
+   "pass_rate": 1.0
+  },
+  {
+   "passed": 9,
+   "failed": 0,
+   "unknown": 0,
+   "not_applicable": 1,
+   "decisive": 9,
+   "pass_rate": 1.0
+  },
+  {
+   "passed": 9,
+   "failed": 0,
+   "unknown": 0,
+   "not_applicable": 1,
+   "decisive": 9,
+   "pass_rate": 1.0
+  }
+ ],
+ "pooled": {
+  "passed": 27,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "wilson": [
+   0.8754409628553641,
+   1.0
+  ]
+ },
+ "mean_rate": 1.0,
+ "sd_rate": 0.0,
+ "flaky": [],
+ "flaky_rate": 0.0
+}

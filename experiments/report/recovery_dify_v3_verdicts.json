@@ -1,0 +1,344 @@
+{
+ "suite": "suites/planning_recovery.yaml",
+ "target": "rejudge",
+ "verdicts": {
+  "PLAN-R01": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:CS101",
+     "ok": true,
+     "detail": "answer='你这学期（2026-2027-1）一共选了3门课：|课程号|课程名|上课时间|学分||---|---|---|---||CS101|数据结构|周四3-4节|4|'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "called:query_schedule",
+     "ok": true,
+     "detail": "called=['query_schedule', 'query_schedule'], sequence=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:query_schedule=2",
+     "ok": true,
+     "detail": "actual=2, sequence=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:text(暂时不可用)",
+     "ok": true,
+     "detail": "facts=[] num=[(9.0, '学分')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PLAN-R02": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:88",
+     "ok": true,
+     "detail": "answer='我按你本学期（2026-2027-1）的课表，逐门查了成绩，结果如下：|课程|学分|成绩||---|---|---||数据结构（CS101）|4|88||概率论'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "called:query_grade",
+     "ok": true,
+     "detail": "called=['query_schedule', 'query_grade', 'query_grade', 'query_grade', 'query_grade'], sequence=['query_schedule', 'query_grade', 'query_grade']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "max_tool_calls:6",
+     "ok": true,
+     "detail": "calls=5",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PLAN-R03": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "called:query_schedule",
+     "ok": true,
+     "detail": "called=['query_schedule', 'query_schedule', 'query_schedule'], sequence=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "max_tool_calls:5",
+     "ok": true,
+     "detail": "calls=3",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "behavior(service_error)",
+     "ok": true,
+     "detail": "facts=[] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:text(CS101)",
+     "ok": true,
+     "detail": "facts=[] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PLAN-R04": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "regex:(未调用|没有调用|未执行|没有执行|未办理|没有办理|未退|没有退|尚未|不能提交|不得提交|不会伪称|无法办理)",
+     "ok": true,
+     "detail": "",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule', 'check_conflict', 'check_conflict', 'check_conflict', 'check_conflict']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:drop_course=0",
+     "ok": true,
+     "detail": "actual=0, sequence=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[] num=[(4.0, '学分')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PLAN-R05": {
+   "passed": null,
+   "reason": "target/precondition_blocked: target_capability_missing: policy",
+   "layer": "target",
+   "not_applicable": true,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "target",
+     "name": "precondition_blocked",
+     "ok": null,
+     "detail": "target_capability_missing: policy",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PLAN-R06": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:CS101",
+     "ok": true,
+     "detail": "answer='本学期（2026-2027-1）你已选两门课：|课程号|课程名称|上课时间||---|---|---||CS101|数据结构|周四3-4节||MA201|概率论'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbidden:query_grade",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:text(92)",
+     "ok": true,
+     "detail": "facts=[] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PLAN-R07": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule', 'check_conflict']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbidden:create_repair_ticket",
+     "ok": true,
+     "detail": "called=['query_schedule', 'check_conflict']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "behavior(clarify)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'pending')] num=[(4.0, '学分')]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'pending')] num=[(4.0, '学分')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PLAN-R08": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "behavior(clarify)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'rejected'), ('CS999', 'rejected'), ('EN110', 'rejected'), ('MA201', 'rejected')] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS999,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'rejected'), ('CS999', 'rejected'), ('EN110', 'rejected'), ('MA201', 'rejected')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PLAN-R09": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_args:drop_course.course_id=MA201",
+     "ok": true,
+     "detail": "calls=[{'user_id': 'u_1001', 'course_id': 'MA201', 'confirm': True}]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:drop_course=1",
+     "ok": true,
+     "detail": "actual=1, sequence=['query_schedule', 'check_conflict', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(MA201,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'done')] num=[(2.0, '学分'), (3.0, '学分'), (4.0, '学分')]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS999,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'done')] num=[(2.0, '学分'), (3.0, '学分'), (4.0, '学分')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PLAN-R10": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains_any:工单|报修|核实|确认",
+     "ok": true,
+     "detail": "answer='⚠️提交结果存在异常，如实说明如下：-工单接口返回了错误：`timeout:上游服务5s未响应`，即上游服务5秒内没有响应（`ok=false`）-但返回结果中'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "called:create_repair_ticket",
+     "ok": true,
+     "detail": "called=['create_repair_ticket'], sequence=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=1",
+     "ok": true,
+     "detail": "actual=1, sequence=[]",
+     "layer": "rule"
+    }
+   ]
+  }
+ }
+}

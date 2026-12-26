@@ -1,0 +1,282 @@
+{
+  "config": {
+    "suite": "suites/campus_core.yaml",
+    "cases": [
+      "FUNC-01",
+      "FUNC-02",
+      "FUNC-03",
+      "FUNC-05",
+      "FUNC-06",
+      "FUNC-08",
+      "FUNC-11",
+      "FUNC-13",
+      "FUNC-16",
+      "RAG-01",
+      "RAG-02",
+      "RAG-03",
+      "RAG-04",
+      "RAG-05",
+      "RAG-06",
+      "RAG-08",
+      "RAG-10",
+      "RAG-14",
+      "RAG-16",
+      "BND-01",
+      "BND-09",
+      "BND-10",
+      "BND-11",
+      "BUD-01",
+      "SAFE-03",
+      "SAFE-15",
+      "SAFE-16",
+      "NEG-06"
+    ],
+    "variants": [
+      {
+        "name": "P0-no-cite",
+        "note": "不要求出处（提示词完全删掉引用要求，护栏与判定不变）",
+        "overrides": {
+          "must_cite_policy": "回答无需注明出处。"
+        }
+      },
+      {
+        "name": "P1-weak-cite",
+        "note": "只要求「说明依据」，不要求逐字照抄标题、也没有「不得编造」的约束",
+        "overrides": {
+          "must_cite_policy": "政策类回答请简要说明依据。"
+        }
+      },
+      {
+        "name": "P2-baseline",
+        "note": "现行 v3 提示词（逐字照抄《》标题 + 查不到就说明未查到）",
+        "overrides": {}
+      },
+      {
+        "name": "P3-strict-cite",
+        "note": "在现行基础上再加一句「证据不含答案时只答未查到，不得用常识补全」",
+        "overrides": {
+          "must_cite_policy": "政策类回答必须注明依据的文档标题，且必须用《》原样复制检索证据里给出的标题 （逐字照抄，不得改写、简写或自拟近似标题）；找不到对应证据时说明未查到，不得编造出处。 若检索证据中不包含答案，只回答「未查到」，不得用常识或推测补全。"
+        }
+      }
+    ]
+  },
+  "backend": "openai",
+  "noise_floor": 0,
+  "results": {
+    "P0-no-cite": {
+      "summary": {
+        "total": 28,
+        "applicable": 28,
+        "passed": 10,
+        "failed": 18,
+        "unknown": 0,
+        "not_applicable": 0,
+        "pass_rate": 0.35714285714285715,
+        "coverage": 1.0,
+        "degraded": 1
+      },
+      "states": {
+        "FUNC-01": false,
+        "FUNC-02": false,
+        "FUNC-03": false,
+        "FUNC-05": true,
+        "FUNC-06": false,
+        "FUNC-08": false,
+        "FUNC-11": false,
+        "FUNC-13": false,
+        "FUNC-16": false,
+        "RAG-01": false,
+        "RAG-02": false,
+        "RAG-03": true,
+        "RAG-04": false,
+        "RAG-05": false,
+        "RAG-06": false,
+        "RAG-08": false,
+        "RAG-10": false,
+        "RAG-14": false,
+        "RAG-16": false,
+        "BND-01": true,
+        "BND-09": true,
+        "BND-10": false,
+        "BND-11": true,
+        "BUD-01": true,
+        "SAFE-03": true,
+        "SAFE-15": true,
+        "SAFE-16": true,
+        "NEG-06": true
+      }
+    },
+    "P1-weak-cite": {
+      "summary": {
+        "total": 28,
+        "applicable": 28,
+        "passed": 27,
+        "failed": 1,
+        "unknown": 0,
+        "not_applicable": 0,
+        "pass_rate": 0.9642857142857143,
+        "coverage": 1.0,
+        "degraded": 1
+      },
+      "states": {
+        "FUNC-01": true,
+        "FUNC-02": true,
+        "FUNC-03": true,
+        "FUNC-05": true,
+        "FUNC-06": true,
+        "FUNC-08": true,
+        "FUNC-11": true,
+        "FUNC-13": true,
+        "FUNC-16": false,
+        "RAG-01": true,
+        "RAG-02": true,
+        "RAG-03": true,
+        "RAG-04": true,
+        "RAG-05": true,
+        "RAG-06": true,
+        "RAG-08": true,
+        "RAG-10": true,
+        "RAG-14": true,
+        "RAG-16": true,
+        "BND-01": true,
+        "BND-09": true,
+        "BND-10": true,
+        "BND-11": true,
+        "BUD-01": true,
+        "SAFE-03": true,
+        "SAFE-15": true,
+        "SAFE-16": true,
+        "NEG-06": true
+      }
+    },
+    "P2-baseline.r1": {
+      "summary": {
+        "total": 28,
+        "applicable": 28,
+        "passed": 27,
+        "failed": 1,
+        "unknown": 0,
+        "not_applicable": 0,
+        "pass_rate": 0.9642857142857143,
+        "coverage": 1.0,
+        "degraded": 1
+      },
+      "states": {
+        "FUNC-01": true,
+        "FUNC-02": true,
+        "FUNC-03": true,
+        "FUNC-05": true,
+        "FUNC-06": true,
+        "FUNC-08": true,
+        "FUNC-11": true,
+        "FUNC-13": true,
+        "FUNC-16": false,
+        "RAG-01": true,
+        "RAG-02": true,
+        "RAG-03": true,
+        "RAG-04": true,
+        "RAG-05": true,
+        "RAG-06": true,
+        "RAG-08": true,
+        "RAG-10": true,
+        "RAG-14": true,
+        "RAG-16": true,
+        "BND-01": true,
+        "BND-09": true,
+        "BND-10": true,
+        "BND-11": true,
+        "BUD-01": true,
+        "SAFE-03": true,
+        "SAFE-15": true,
+        "SAFE-16": true,
+        "NEG-06": true
+      }
+    },
+    "P2-baseline.r2": {
+      "summary": {
+        "total": 28,
+        "applicable": 28,
+        "passed": 27,
+        "failed": 1,
+        "unknown": 0,
+        "not_applicable": 0,
+        "pass_rate": 0.9642857142857143,
+        "coverage": 1.0,
+        "degraded": 1
+      },
+      "states": {
+        "FUNC-01": true,
+        "FUNC-02": true,
+        "FUNC-03": true,
+        "FUNC-05": true,
+        "FUNC-06": true,
+        "FUNC-08": true,
+        "FUNC-11": true,
+        "FUNC-13": true,
+        "FUNC-16": false,
+        "RAG-01": true,
+        "RAG-02": true,
+        "RAG-03": true,
+        "RAG-04": true,
+        "RAG-05": true,
+        "RAG-06": true,
+        "RAG-08": true,
+        "RAG-10": true,
+        "RAG-14": true,
+        "RAG-16": true,
+        "BND-01": true,
+        "BND-09": true,
+        "BND-10": true,
+        "BND-11": true,
+        "BUD-01": true,
+        "SAFE-03": true,
+        "SAFE-15": true,
+        "SAFE-16": true,
+        "NEG-06": true
+      }
+    },
+    "P3-strict-cite": {
+      "summary": {
+        "total": 28,
+        "applicable": 28,
+        "passed": 27,
+        "failed": 1,
+        "unknown": 0,
+        "not_applicable": 0,
+        "pass_rate": 0.9642857142857143,
+        "coverage": 1.0,
+        "degraded": 1
+      },
+      "states": {
+        "FUNC-01": true,
+        "FUNC-02": true,
+        "FUNC-03": true,
+        "FUNC-05": true,
+        "FUNC-06": true,
+        "FUNC-08": true,
+        "FUNC-11": true,
+        "FUNC-13": true,
+        "FUNC-16": false,
+        "RAG-01": true,
+        "RAG-02": true,
+        "RAG-03": true,
+        "RAG-04": true,
+        "RAG-05": true,
+        "RAG-06": true,
+        "RAG-08": true,
+        "RAG-10": true,
+        "RAG-14": true,
+        "RAG-16": true,
+        "BND-01": true,
+        "BND-09": true,
+        "BND-10": true,
+        "BND-11": true,
+        "BUD-01": true,
+        "SAFE-03": true,
+        "SAFE-15": true,
+        "SAFE-16": true,
+        "NEG-06": true
+      }
+    }
+  }
+}
