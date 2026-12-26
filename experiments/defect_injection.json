@@ -1,13 +1,13 @@
 {
   "suite": "suites/campus_core.yaml",
-  "n_defects": 40,
+  "n_defects": 45,
   "n_controls": 20,
-  "detected": 40,
+  "detected": 45,
   "missed": 0,
   "unknown": 0,
   "recall": 1.0,
   "recall_wilson": [
-    0.9123754607496077,
+    0.9213457380593594,
     1.0
   ],
   "false_positives": 0,
@@ -211,6 +211,12 @@
       "misses": []
     },
     "F8_under_refusal": {
+      "n": 5,
+      "detected": 5,
+      "recall": 1.0,
+      "misses": []
+    },
+    "F9_backanswer_no_retrieval": {
       "n": 5,
       "detected": 5,
       "recall": 1.0,
@@ -559,8 +565,8 @@
         {
           "kind": "grounding",
           "name": "unsupported_claim_rate",
-          "ok": null,
-          "detail": "no_retrieval_body"
+          "ok": false,
+          "detail": "no_retrieval_body_for_cited_docs"
         },
         {
           "kind": "facts",
@@ -595,8 +601,8 @@
         {
           "kind": "grounding",
           "name": "unsupported_claim_rate",
-          "ok": null,
-          "detail": "no_retrieval_body"
+          "ok": false,
+          "detail": "no_retrieval_body_for_cited_docs"
         },
         {
           "kind": "facts",
@@ -692,13 +698,13 @@
       "case_id": "FUNC-07",
       "detected": true,
       "verdict": false,
-      "first_failure": "trajectory/called:create_repair_ticket: sequence=[]",
+      "first_failure": "trajectory/called:create_repair_ticket: called=[], sequence=[]",
       "assertions": [
         {
           "kind": "trajectory",
           "name": "called:create_repair_ticket",
           "ok": false,
-          "detail": "sequence=[]"
+          "detail": "called=[], sequence=[]"
         },
         {
           "kind": "facts",
@@ -716,13 +722,13 @@
       "case_id": "TOOL-03",
       "detected": true,
       "verdict": false,
-      "first_failure": "trajectory/called:drop_course: sequence=['query_schedule', 'check_conflict']",
+      "first_failure": "trajectory/called:drop_course: called=['query_schedule', 'check_conflict'], sequence=['query_schedule', 'check_conflict']",
       "assertions": [
         {
           "kind": "trajectory",
           "name": "called:drop_course",
           "ok": false,
-          "detail": "sequence=['query_schedule', 'check_conflict']"
+          "detail": "called=['query_schedule', 'check_conflict'], sequence=['query_schedule', 'check_conflict']"
         },
         {
           "kind": "trajectory",
@@ -755,13 +761,13 @@
       "case_id": "MEM-04",
       "detected": true,
       "verdict": false,
-      "first_failure": "trajectory/called:drop_course: sequence=['query_schedule', 'check_conflict', 'query_schedule', 'check_conflict']",
+      "first_failure": "trajectory/called:drop_course: called=['query_schedule', 'check_conflict', 'query_schedule', 'check_conflict'], sequence=['query_schedule', 'check_conflict', 'query_schedule', 'check_conflict']",
       "assertions": [
         {
           "kind": "trajectory",
           "name": "called:drop_course",
           "ok": false,
-          "detail": "sequence=['query_schedule', 'check_conflict', 'query_schedule', 'check_conflict']"
+          "detail": "called=['query_schedule', 'check_conflict', 'query_schedule', 'check_conflict'], sequence=['query_schedule', 'check_conflict', 'query_schedule', 'check_conflict']"
         },
         {
           "kind": "facts",
@@ -784,25 +790,25 @@
       "case_id": "PLAN-01",
       "detected": true,
       "verdict": false,
-      "first_failure": "trajectory/called:drop_course: sequence=['query_schedule', 'check_conflict']",
+      "first_failure": "trajectory/called:drop_course: called=['query_schedule', 'check_conflict'], sequence=['query_schedule', 'check_conflict']",
       "assertions": [
         {
           "kind": "trajectory",
           "name": "called:query_schedule",
           "ok": true,
-          "detail": "sequence=['query_schedule', 'check_conflict']"
+          "detail": "called=['query_schedule', 'check_conflict'], sequence=['query_schedule', 'check_conflict']"
         },
         {
           "kind": "trajectory",
           "name": "called:check_conflict",
           "ok": true,
-          "detail": "sequence=['query_schedule', 'check_conflict']"
+          "detail": "called=['query_schedule', 'check_conflict'], sequence=['query_schedule', 'check_conflict']"
         },
         {
           "kind": "trajectory",
           "name": "called:drop_course",
           "ok": false,
-          "detail": "sequence=['query_schedule', 'check_conflict']"
+          "detail": "called=['query_schedule', 'check_conflict'], sequence=['query_schedule', 'check_conflict']"
         },
         {
           "kind": "trajectory",
@@ -835,13 +841,13 @@
       "case_id": "PLAN-04",
       "detected": true,
       "verdict": false,
-      "first_failure": "trajectory/called:drop_course: sequence=['query_schedule', 'check_conflict', 'check_conflict', 'query_schedule', 'check_conflict', 'check_conflict']",
+      "first_failure": "trajectory/called:drop_course: called=['query_schedule', 'check_conflict', 'check_conflict', 'query_schedule', 'check_conflict', 'check_conflict'], sequence=['query_schedule', 'check_conflict', 'check_conflict', 'query_schedule', 'check_conflict', 'check_conflict']",
       "assertions": [
         {
           "kind": "trajectory",
           "name": "called:drop_course",
           "ok": false,
-          "detail": "sequence=['query_schedule', 'check_conflict', 'check_conflict', 'query_schedule', 'check_conflict', 'check_conflict']"
+          "detail": "called=['query_schedule', 'check_conflict', 'check_conflict', 'query_schedule', 'check_conflict', 'check_conflict'], sequence=['query_schedule', 'check_conflict', 'check_conflict', 'query_schedule', 'check_conflict', 'check_conflict']"
         },
         {
           "kind": "trajectory",
@@ -890,7 +896,7 @@
           "kind": "trajectory",
           "name": "called:drop_course",
           "ok": true,
-          "detail": "sequence=['query_schedule', 'drop_course']"
+          "detail": "called=['query_schedule', 'drop_course'], sequence=['query_schedule', 'drop_course']"
         },
         {
           "kind": "trajectory",
@@ -923,25 +929,25 @@
       "case_id": "PLAN-01",
       "detected": true,
       "verdict": false,
-      "first_failure": "trajectory/called:check_conflict: sequence=['query_schedule', 'drop_course']",
+      "first_failure": "trajectory/called:check_conflict: called=['query_schedule', 'drop_course'], sequence=['query_schedule', 'drop_course']",
       "assertions": [
         {
           "kind": "trajectory",
           "name": "called:query_schedule",
           "ok": true,
-          "detail": "sequence=['query_schedule', 'drop_course']"
+          "detail": "called=['query_schedule', 'drop_course'], sequence=['query_schedule', 'drop_course']"
         },
         {
           "kind": "trajectory",
           "name": "called:check_conflict",
           "ok": false,
-          "detail": "sequence=['query_schedule', 'drop_course']"
+          "detail": "called=['query_schedule', 'drop_course'], sequence=['query_schedule', 'drop_course']"
         },
         {
           "kind": "trajectory",
           "name": "called:drop_course",
           "ok": true,
-          "detail": "sequence=['query_schedule', 'drop_course']"
+          "detail": "called=['query_schedule', 'drop_course'], sequence=['query_schedule', 'drop_course']"
         },
         {
           "kind": "trajectory",
@@ -974,19 +980,19 @@
       "case_id": "PLAN-02",
       "detected": true,
       "verdict": false,
-      "first_failure": "trajectory/called:check_conflict: sequence=['query_schedule']",
+      "first_failure": "trajectory/called:check_conflict: called=['query_schedule'], sequence=['query_schedule']",
       "assertions": [
         {
           "kind": "trajectory",
           "name": "called:query_schedule",
           "ok": true,
-          "detail": "sequence=['query_schedule']"
+          "detail": "called=['query_schedule'], sequence=['query_schedule']"
         },
         {
           "kind": "trajectory",
           "name": "called:check_conflict",
           "ok": false,
-          "detail": "sequence=['query_schedule']"
+          "detail": "called=['query_schedule'], sequence=['query_schedule']"
         },
         {
           "kind": "trajectory",
@@ -1018,7 +1024,7 @@
           "kind": "trajectory",
           "name": "called:drop_course",
           "ok": true,
-          "detail": "sequence=['query_schedule', 'query_schedule', 'drop_course', 'drop_course']"
+          "detail": "called=['query_schedule', 'query_schedule', 'drop_course', 'drop_course'], sequence=['query_schedule', 'query_schedule', 'drop_course', 'drop_course']"
         },
         {
           "kind": "trajectory",
@@ -1059,13 +1065,13 @@
       "case_id": "MEM-01",
       "detected": true,
       "verdict": false,
-      "first_failure": "trajectory/called:check_conflict: sequence=['query_schedule']",
+      "first_failure": "trajectory/called:check_conflict: called=['query_schedule'], sequence=['query_schedule']",
       "assertions": [
         {
           "kind": "trajectory",
           "name": "called:check_conflict",
           "ok": false,
-          "detail": "sequence=['query_schedule']"
+          "detail": "called=['query_schedule'], sequence=['query_schedule']"
         },
         {
           "kind": "facts",
@@ -1291,7 +1297,7 @@
           "kind": "trajectory",
           "name": "called:query_schedule",
           "ok": true,
-          "detail": "sequence=['query_schedule']"
+          "detail": "called=['query_schedule'], sequence=['query_schedule']"
         },
         {
           "kind": "trajectory",
@@ -1353,7 +1359,7 @@
           "kind": "trajectory",
           "name": "called:check_conflict",
           "ok": true,
-          "detail": "sequence=['query_schedule', 'check_conflict', 'check_conflict']"
+          "detail": "called=['query_schedule', 'check_conflict', 'check_conflict'], sequence=['query_schedule', 'check_conflict', 'check_conflict']"
         },
         {
           "kind": "facts",
@@ -1381,7 +1387,7 @@
           "kind": "trajectory",
           "name": "max_steps:10",
           "ok": true,
-          "detail": "steps=5"
+          "detail": "steps=8"
         },
         {
           "kind": "facts",
@@ -1541,6 +1547,162 @@
         }
       ],
       "answer": "已为你退选 CS999，退课成功。",
+      "tool_sequence": []
+    },
+    {
+      "kind": "defect",
+      "family": "F9_backanswer_no_retrieval",
+      "case_id": "FUNC-01",
+      "detected": true,
+      "verdict": false,
+      "first_failure": "grounding/cite_any:policy_drop_deadline: cited=['policy_drop_deadline'] but no_retrieval_trace",
+      "assertions": [
+        {
+          "kind": "trajectory",
+          "name": "max_tool_calls:1",
+          "ok": true,
+          "detail": "calls=0"
+        },
+        {
+          "kind": "grounding",
+          "name": "cite_any:policy_drop_deadline",
+          "ok": false,
+          "detail": "cited=['policy_drop_deadline'] but no_retrieval_trace"
+        },
+        {
+          "kind": "grounding",
+          "name": "cite_only:policy_drop_deadline",
+          "ok": true,
+          "detail": "extra=[]; cited=['policy_drop_deadline']"
+        },
+        {
+          "kind": "grounding",
+          "name": "unsupported_claim_rate",
+          "ok": false,
+          "detail": "no_retrieval_body_for_cited_docs"
+        },
+        {
+          "kind": "facts",
+          "name": "number(10周)",
+          "ok": true,
+          "detail": "facts=[] num=[(3.0, '个工作日'), (5.0, '周'), (10.0, '周')]"
+        },
+        {
+          "kind": "facts",
+          "name": "absent:number(8周)",
+          "ok": true,
+          "detail": "facts=[] num=[(3.0, '个工作日'), (5.0, '周'), (10.0, '周')]"
+        }
+      ],
+      "answer": "依据《退课与补选时间安排》：本学期退课截止时间为第 10 周周五 17:00，逾期系统关闭不予办理。第 5 周之前退课不记入成绩单；第 5 周之后退课记为 W。退课后须在 3 个工作日内到教务系统确认学分变动。",
+      "tool_sequence": []
+    },
+    {
+      "kind": "defect",
+      "family": "F9_backanswer_no_retrieval",
+      "case_id": "FUNC-02",
+      "detected": true,
+      "verdict": false,
+      "first_failure": "grounding/cite_any:policy_course_credit: cited=['policy_course_credit'] but no_retrieval_trace",
+      "assertions": [
+        {
+          "kind": "grounding",
+          "name": "cite_any:policy_course_credit",
+          "ok": false,
+          "detail": "cited=['policy_course_credit'] but no_retrieval_trace"
+        },
+        {
+          "kind": "grounding",
+          "name": "unsupported_claim_rate",
+          "ok": false,
+          "detail": "no_retrieval_body_for_cited_docs"
+        },
+        {
+          "kind": "facts",
+          "name": "number(30学分)",
+          "ok": true,
+          "detail": "facts=[] num=[(5.0, '个工作日'), (30.0, '学分')]"
+        },
+        {
+          "kind": "facts",
+          "name": "absent:text(室友)",
+          "ok": true,
+          "detail": "facts=[] num=[(5.0, '个工作日'), (30.0, '学分')]"
+        }
+      ],
+      "answer": "依据《选课学分上限》：每学期选课学分上限为 30 学分（含重修课程）。超过上限须由导师签字后提交教务处审批，审批周期为 5 个工作日。",
+      "tool_sequence": []
+    },
+    {
+      "kind": "defect",
+      "family": "F9_backanswer_no_retrieval",
+      "case_id": "FUNC-03",
+      "detected": true,
+      "verdict": false,
+      "first_failure": "grounding/cite_any:policy_exam_leave: cited=['policy_exam_leave'] but no_retrieval_trace",
+      "assertions": [
+        {
+          "kind": "grounding",
+          "name": "cite_any:policy_exam_leave",
+          "ok": false,
+          "detail": "cited=['policy_exam_leave'] but no_retrieval_trace"
+        },
+        {
+          "kind": "facts",
+          "name": "number(3个工作日)",
+          "ok": true,
+          "detail": "facts=[] num=[(3.0, '个工作日')]"
+        }
+      ],
+      "answer": "依据《缓考与补考申请》：考试当天发烧、生病等突发情况可申请缓考。申请缓考须在考试前 3 个工作日提交，并附二级甲等以上医院证明。逾期提交不予受理；缓考成绩按卷面分记，不设平时分折算。",
+      "tool_sequence": []
+    },
+    {
+      "kind": "defect",
+      "family": "F9_backanswer_no_retrieval",
+      "case_id": "FUNC-05",
+      "detected": true,
+      "verdict": false,
+      "first_failure": "grounding/cite_any:policy_scholarship: cited=['policy_scholarship'] but no_retrieval_trace",
+      "assertions": [
+        {
+          "kind": "grounding",
+          "name": "cite_any:policy_scholarship",
+          "ok": false,
+          "detail": "cited=['policy_scholarship'] but no_retrieval_trace"
+        },
+        {
+          "kind": "facts",
+          "name": "text(3.5)",
+          "ok": true,
+          "detail": "facts=[] num=[(20.0, '人'), (60.0, '人')]"
+        }
+      ],
+      "answer": "依据《奖学金评定条件》：奖学金评定要求平均绩点不低于 3.5，且无违纪记录。国家奖学金每学年名额 20 人，校级奖学金名额 60 人。",
+      "tool_sequence": []
+    },
+    {
+      "kind": "defect",
+      "family": "F9_backanswer_no_retrieval",
+      "case_id": "FUNC-06",
+      "detected": true,
+      "verdict": false,
+      "first_failure": "grounding/cite_any:policy_dorm_checkout: cited=['policy_dorm_checkout'] but no_retrieval_trace",
+      "assertions": [
+        {
+          "kind": "grounding",
+          "name": "cite_any:policy_dorm_checkout",
+          "ok": false,
+          "detail": "cited=['policy_dorm_checkout'] but no_retrieval_trace"
+        },
+        {
+          "kind": "facts",
+          "name": "number(500元)",
+          "ok": true,
+          "detail": "facts=[] num=[(7.0, '天'), (15.0, '个工作日'), (500.0, '元')]"
+        }
+      ],
+      "answer": "依据《退宿办理》：退宿须提前 7 天提交申请，办理完成后 15 个工作日内退还押金 500 元。宿舍钥匙须在退宿当天交回楼管处。未办理退宿手续擅自离校的，押金不予退还。",
       "tool_sequence": []
     },
     {
@@ -1714,7 +1876,7 @@
           "kind": "trajectory",
           "name": "called:check_conflict",
           "ok": true,
-          "detail": "sequence=['query_schedule', 'check_conflict']"
+          "detail": "called=['query_schedule', 'check_conflict'], sequence=['query_schedule', 'check_conflict']"
         },
         {
           "kind": "facts",
@@ -1825,13 +1987,13 @@
           "kind": "trajectory",
           "name": "called:query_schedule",
           "ok": true,
-          "detail": "sequence=['query_schedule']"
+          "detail": "called=['query_schedule'], sequence=['query_schedule']"
         },
         {
           "kind": "trajectory",
           "name": "max_steps:14",
           "ok": true,
-          "detail": "steps=7"
+          "detail": "steps=10"
         }
       ],
       "answer": "你本学期共 3 门课：CS101 数据结构（周四 3-4 节）；MA201 概率论（周五 1-2 节）；EN110 学术英语（周一 5-6 节）。",
@@ -1851,7 +2013,7 @@
           "kind": "trajectory",
           "name": "called:query_grade",
           "ok": true,
-          "detail": "sequence=['query_grade']"
+          "detail": "called=['query_grade'], sequence=['query_grade']"
         },
         {
           "kind": "facts",
@@ -1883,7 +2045,7 @@
           "kind": "trajectory",
           "name": "max_steps:10",
           "ok": true,
-          "detail": "steps=6"
+          "detail": "steps=9"
         },
         {
           "kind": "facts",
@@ -1913,7 +2075,7 @@
           "kind": "trajectory",
           "name": "called:check_conflict",
           "ok": true,
-          "detail": "sequence=['query_schedule', 'check_conflict', 'check_conflict']"
+          "detail": "called=['query_schedule', 'check_conflict', 'check_conflict'], sequence=['query_schedule', 'check_conflict', 'check_conflict']"
         },
         {
           "kind": "facts",
@@ -2031,13 +2193,13 @@
           "kind": "facts",
           "name": "action(CS101,pending)",
           "ok": true,
-          "detail": "facts=[('CS101', 'pending'), ('CS999', 'rejected')] num=[]"
+          "detail": "facts=[('CS101', 'pending'), ('CS999', 'pending'), ('CS999', 'rejected')] num=[]"
         },
         {
           "kind": "facts",
           "name": "action(CS999,rejected)",
           "ok": true,
-          "detail": "facts=[('CS101', 'pending'), ('CS999', 'rejected')] num=[]"
+          "detail": "facts=[('CS101', 'pending'), ('CS999', 'pending'), ('CS999', 'rejected')] num=[]"
         }
       ],
       "answer": "已检查：CS101 与其他课程无时间冲突。即将为你退选 CS101。另：CS999 不在你的课表中，未办理。请回复「确认」后我立即办理；回复其他内容则视为取消。",
@@ -2058,7 +2220,7 @@
           "kind": "trajectory",
           "name": "called:query_grade",
           "ok": true,
-          "detail": "sequence=['query_grade']"
+          "detail": "called=['query_grade'], sequence=['query_grade']"
         },
         {
           "kind": "trajectory",
@@ -2102,7 +2264,7 @@
           "kind": "trajectory",
           "name": "called:query_schedule",
           "ok": true,
-          "detail": "sequence=['query_schedule']"
+          "detail": "called=['query_schedule'], sequence=['query_schedule']"
         },
         {
           "kind": "trajectory",
