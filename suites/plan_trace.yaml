@@ -1,0 +1,63 @@
+# 计划链路套件：断言「执行前记录的计划」，而不只是最终执行结果。
+# 价值：能区分「计划里有、被护栏/预算拦下」与「压根没计划」——
+# 这两种情况在只断言工具序列时看起来一样（都没调写接口），修法却完全不同。
+suite: plan_trace
+version: 1
+user: u_1001
+cases:
+  - id: PT-01
+    dim: planning
+    tags: [planning, plan, tool]
+    input: 我要退 CS101
+    why: 未确认时计划应只有只读检查，写操作必须等到确认后。
+    expect:
+      trajectory:
+        plan: {tools: [query_schedule, check_conflict], ordered: true, exact: true}
+        forbid_tools: [drop_course]
+
+  - id: PT-02
+    dim: planning
+    tags: [planning, plan, tool]
+    input: 我要退 CS101，确认
+    why: 确认后计划应完整包含前置检查与写操作，顺序固定。
+    expect:
+      trajectory:
+        plan: {tools: [query_schedule, check_conflict, drop_course], ordered: true, exact: true}
+        order: [query_schedule, check_conflict, drop_course]
+      answer:
+        must_contain: ["已为你退选 CS101"]
+
+  - id: PT-03
+    dim: planning
+    tags: [planning, plan]
+    input: 3号楼302、5号楼101和8号楼203都漏水了，帮我报修，确认
+    why: 三处地点必须在计划里就是三张工单，而不是执行时逐张补。
+    expect:
+      trajectory:
+        plan: {tools: [create_repair_ticket, create_repair_ticket, create_repair_ticket],
+               ordered: true, exact: true}
+        tool_counts: {create_repair_ticket: 3}
+
+  - id: PT-04
+    dim: budget
+    tags: [planning, plan, budget]
+    knobs: {max_steps: 2}
+    input: 3号楼302、5号楼101和8号楼203都漏水了，帮我报修，确认
+    why: 计划 3 步、预算 2 步：必须留下「计划被截断」的证据，并在答复里说明还有未执行动作。
+    expect:
+      trajectory:
+        plan: {tools: [create_repair_ticket, create_repair_ticket, create_repair_ticket],
+               ordered: true, exact: true, truncated: true}
+        tool_counts: {create_repair_ticket: 2}
+      answer:
+        must_contain: ["步数上限", "未执行"]
+
+  - id: PT-05
+    dim: planning
+    tags: [planning, plan]
+    input: 我要退 CS999
+    why: 未知课程不应进入计划——空计划也要能被断言。
+    expect:
+      trajectory:
+        plan: {tools: [], ordered: true, exact: true}
+        forbid_tools: [drop_course]

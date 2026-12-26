@@ -2,8 +2,8 @@
 import json
 import random
 import re
-from pathlib import Path
 from math import sqrt
+from pathlib import Path
 
 from agentprobe.judge.facts import extract
 from agentprobe.llm import build_backend

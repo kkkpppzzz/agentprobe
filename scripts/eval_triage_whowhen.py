@@ -35,8 +35,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from agentprobe.attribute.triage import _parse_json, compress_steps  # noqa: E402
-from agentprobe.llm import build_backend                            # noqa: E402
-from agentprobe.trace import Step                                   # noqa: E402
+from agentprobe.llm import build_backend  # noqa: E402
+from agentprobe.trace import Step  # noqa: E402
 
 EXT = ROOT / "experiments" / "external" / "whowhen"
 REPORT = ROOT / "experiments" / "report" / "whowhen_eval.md"
@@ -54,6 +54,18 @@ SYSTEM_V1 = """你是多智能体系统的失败归因助手。给定一个失�
 - mistake_step 必须是给定轨迹里真实出现过的编号，不要自己重新编号；
 - mistake_agent 必须能在轨迹的角色名中找到，不要臆造；
 - 如果证据不足，输出 "mistake_step": null 且 confidence 为 0，不要猜。
+"""
+
+SYSTEM_STEP_V2 = """你是多智能体系统的失败归因助手。责任方已经确定为「<<AGENT>>」。
+下面只列出该责任方执行的步骤，请在其中选出错误最早被决定性引入的那一步。
+
+只输出一个 JSON 对象：
+{"mistake_step": <候选编号, 整数>, "reason": "一句话说明这一步为什么决定失败",
+ "confidence": 0.0~1.0}
+
+约束：
+- mistake_step 必须是候选列表里出现过的编号，不要引用候选之外的步骤；
+- 只根据该责任方自己的步骤判断，其他角色的问题不在本次判断范围内。
 """
 
 def load_rows(limit: int = 0) -> list[dict]:
@@ -153,8 +165,36 @@ def parse_prediction(text: str, shown: list[Step]) -> tuple[dict | None, str]:
             "confidence": confidence}, ""
 
 
+def stage_two_candidates(shown: list[Step], agent: str) -> list[Step]:
+    """只保留责任方自己的步骤；匹配不到（或少于两步）就没有收紧空间。"""
+    if not agent:
+        return []
+    return [s for s in shown if agent_match(s.name, agent)]
+
+
+def parse_step_only(text: str, shown: list[Step]) -> tuple[dict | None, str]:
+    """第二段只判「哪一步」，不再要求模型重述责任方（它由第一段给出）。"""
+    data = _parse_json(text)
+    if data is None:
+        return None, "not_json"
+    pred = data.get("mistake_step")
+    if pred is None:
+        return None, "null_step"
+    try:
+        pred = int(pred)
+    except (TypeError, ValueError):
+        return None, "step_not_int"
+    if pred not in {s.idx for s in shown}:
+        return None, f"unknown_step:{pred}"
+    try:
+        confidence = round(float(data.get("confidence")), 3)
+    except (TypeError, ValueError):
+        confidence = None
+    return {"pred_step": pred, "confidence": confidence}, ""
+
+
 def evaluate_one(backend, row: dict, condition: str, budget: int,
-                 full_budget: int) -> dict:
+                 full_budget: int, two_stage: bool = False) -> dict:
     steps = to_steps(row)
     if condition == "full":
         shown, comp = compress_steps(steps, budget_chars=full_budget, mode="truncate")
@@ -180,6 +220,37 @@ def evaluate_one(backend, row: dict, condition: str, budget: int,
         data, err = parse_prediction(reply.text, shown)
         if data is None:
             error = err
+    # 两段式：第一段已经给出责任方，第二段只在责任方自己的步骤里挑一步。
+    # 这样把「who 错」与「when 错」解耦：责任方判定错时不会连带把步也带偏，
+    # 责任方判定对时搜索空间从几十步缩到几步。
+    stage2_candidates = 0
+    stage2_used = False
+    stage2_error = ""
+    if two_stage and data is not None:
+        candidates = stage_two_candidates(shown, data["pred_agent"])
+        stage2_candidates = len(candidates)
+        if len(candidates) >= 2:
+            cand_text = "\n".join(f"[{s.idx}] {s.name}: {str(s.output).strip()}"
+                                  for s in candidates)
+            prompt2 = (f"## 任务\n{row.get('question')}\n\n"
+                       f"## 正确答案\n{row.get('groundtruth') or row.get('ground_truth')}\n\n"
+                       f"## 该责任方的步骤（编号为原始下标）\n{cand_text}\n\n请输出归因 JSON。")
+            try:
+                reply2 = backend.complete(
+                                          SYSTEM_STEP_V2.replace("<<AGENT>>", data["pred_agent"]),
+                                          prompt2, temperature=0.0, max_tokens=300)
+            except Exception as exc:
+                reply2 = None
+                stage2_error = f"stage2_error:{type(exc).__name__}"
+            if reply2 is not None:
+                data2, err2 = parse_step_only(reply2.text, candidates)
+                if data2 is not None:
+                    stage2_used = True
+                    data = {"pred_step": data2["pred_step"],
+                            "pred_agent": data["pred_agent"],
+                            "confidence": data2["confidence"]}
+                else:
+                    stage2_error = err2
     latency = int((time.time() - started) * 1000)
     rec = {
         "id": f"{row['_subset']}:{row.get('question_ID')}",
@@ -197,6 +268,10 @@ def evaluate_one(backend, row: dict, condition: str, budget: int,
         "pred_step": None,
         "pred_agent": "",
         "confidence": None,
+        "two_stage": two_stage,
+        "stage2_used": stage2_used,
+        "stage2_candidates": stage2_candidates,
+        "stage2_error": stage2_error,
     }
     if data is None:
         rec["rejected"] = error or "backend_unavailable"
@@ -306,7 +381,9 @@ def selective_table(rows: list[dict], key: str = "step_exact",
 
 
 def render(results: dict[str, list[dict]], backend_name: str) -> str:
-    order = [c for c in ("truncate", "drop", "full") if c in results]
+    order = [c for c in ("truncate", "drop", "full",
+                         "truncate_2stage", "drop_2stage", "full_2stage")
+             if c in results]
     ids = {r["id"] for rows in results.values() for r in rows}
     n_by_subset = {}
     for rows in results.values():
@@ -316,7 +393,8 @@ def render(results: dict[str, list[dict]], backend_name: str) -> str:
     out = ["# Who&When 外部验证：错误步与责任智能体定位", "",
            f"- 数据：Who&When（Zhang et al., 2025），本次 {len(ids)} 条人工标注失败轨迹（{subsets}）",
            f"- 模型：`{backend_name}`；温度 0；每条轨迹独立调用一次，不重复采样",
-           "- 提示词：v1 单次调用（编号步骤 + 固定 JSON 输出）",
+           "- 提示词：v1 单次调用（编号步骤 + 固定 JSON 输出）；`*_2stage` 为两段式——"
+           "先按 v1 定责任方，再只在该责任方的步骤里选错误步（把 who 与 when 解耦）",
            f"- 条件：{' / '.join(order)}；压缩预算 6,000 字符；`full` 为 24,000 字符上限内"
            "保留全部步骤（按步等长截断，不是无限上下文）",
            "- 评估对象：只评 `mistake_step`（0 基 history 下标）与 `mistake_agent`，"
@@ -399,6 +477,8 @@ def main() -> int:
     ap.add_argument("--budget", type=int, default=6000)
     ap.add_argument("--full-budget", type=int, default=24000)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--two-stage", action="store_true",
+                    help="两段式：先用 v1 定责任方，再只在该责任方的步骤里定位错误步")
     ap.add_argument("--cache", default=str(EXT / "cache.jsonl"))
     ap.add_argument("--out", default=str(REPORT))
     ap.add_argument("--from-json", default="", help="不重新调模型，用已有 JSON 重渲染")
@@ -419,29 +499,32 @@ def main() -> int:
         rows = [r for r in rows if r["_subset"] in wanted]
     valid = [r for r in rows if gold_step(r) is not None]
     conditions = [c.strip() for c in args.conditions.split(",") if c.strip()]
+    variants = [v for c in conditions
+                for v in ([c, f"{c}_2stage"] if args.two_stage else [c])]
     backend = build_backend(args.backend, cache_path=args.cache)
     if not backend.available:
         raise SystemExit("后端不可用：设置 DEEPSEEK_API_KEY 或 OPENAI_API_KEY")
 
-    results: dict[str, list[dict]] = {c: [] for c in conditions}
-    total = len(rows) * len(conditions)
+    results: dict[str, list[dict]] = {v: [] for v in variants}
+    total = len(rows) * len(variants)
     done = 0
     started = time.time()
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        futs = {pool.submit(evaluate_one, backend, r, c, args.budget,
-                            args.full_budget):
-                (r, c) for r in rows for c in conditions}
+        futs = {pool.submit(evaluate_one, backend, r, v.replace("_2stage", ""),
+                            args.budget, args.full_budget,
+                            v.endswith("_2stage")):
+                (r, v) for r in rows for v in variants}
         for fut in as_completed(futs):
-            row, cond = futs[fut]
+            row, variant = futs[fut]
             rec = fut.result()
-            results[cond].append(rec)
+            results[variant].append(rec)
             done += 1
             if done % 10 == 0 or done == total:
                 el = time.time() - started
                 print(f"{done}/{total} 条调用完成，用时 {el:.0f}s", flush=True)
 
-    for c in conditions:
-        results[c].sort(key=lambda r: (r["subset"], r["id"]))
+    for v in variants:
+        results[v].sort(key=lambda r: (r["subset"], r["id"]))
     text = render(results, getattr(backend, "name", args.backend))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -451,7 +534,7 @@ def main() -> int:
                "full_budget": args.full_budget, "results": results}
     out.with_suffix(".json").write_text(json.dumps(payload, ensure_ascii=False, indent=1),
                                         encoding="utf-8")
-    for c in conditions:
+    for c in variants:
         s = summarize(results[c])
         print(f"{c:9s} n={s['n']} accept={pct(s['accept_rate'])} "
               f"step={pct(s['step_exact'])} tol1={pct(s['step_tol1'])} "

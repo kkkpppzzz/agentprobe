@@ -41,15 +41,19 @@ class TestIntroDocx(unittest.TestCase):
             self.assertIn(part, names)
 
     def test_tables_figures_and_code_are_counted(self):
-        self.assertEqual(self.doc.count("<w:tbl>"), 12)
-        self.assertEqual(self.doc.count("<w:drawing>"), 7)
-        self.assertEqual(len(re.findall(r"表 [\d附]+-\d+", self.doc)), 12)
-        self.assertEqual(len(re.findall(r"图 [\d附]+-\d+", self.doc)), 7)
-        self.assertEqual(len(re.findall(r"代码 [\d附]+-\d+", self.doc)), 9)
+        """数量下限保证信息密度；题注必须与对象一一对应（不能有表无题注）。"""
+        tables = self.doc.count("<w:tbl>")
+        figures = self.doc.count("<w:drawing>")
+        self.assertGreaterEqual(tables, 12)
+        self.assertGreaterEqual(figures, 7)
+        self.assertEqual(len(re.findall(r"表 [\d附]+-\d+", self.doc)), tables)
+        self.assertEqual(len(re.findall(r"图 [\d附]+-\d+", self.doc)), figures)
+        self.assertGreaterEqual(len(re.findall(r"代码 [\d附]+-\d+", self.doc)), 9)
 
     def test_tables_are_centred_with_header_row(self):
-        self.assertEqual(self.doc.count('<w:jc w:val="center"/><w:tblBorders>'), 12)
-        self.assertEqual(self.doc.count("<w:tblHeader/>"), 12)
+        tables = self.doc.count("<w:tbl>")
+        self.assertEqual(self.doc.count('<w:jc w:val="center"/><w:tblBorders>'), tables)
+        self.assertEqual(self.doc.count("<w:tblHeader/>"), tables)
 
     def test_thesis_fonts_and_indent(self):
         self.assertIn('w:eastAsia="黑体"', self.doc)

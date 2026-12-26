@@ -2,8 +2,7 @@
 import json
 import unittest
 
-from agentprobe.gen.generator import (MIN_PAIR_SIMILARITY, generate_pairs,
-                                      pair_similarity)
+from agentprobe.gen.generator import MIN_PAIR_SIMILARITY, generate_pairs, pair_similarity
 from agentprobe.llm import LLMBackend, LLMReply
 
 

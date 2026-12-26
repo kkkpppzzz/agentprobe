@@ -11,7 +11,6 @@ import json
 from pathlib import Path
 
 import yaml
-
 from agentprobe.agent.prompts import DEFAULT_POLICY, render_system_prompt
 
 MODEL = {"provider": "openai_api_compatible", "name": "deepseek-v4.1-flash-1017",
@@ -71,7 +70,7 @@ EXECUTION_RULES = """## 执行规程（与上文冲突时以本节为准）
 def build(dataset_id: str | None, dataset_name: str, name: str,
           tools: list[dict] | None = None, extra_prompt: str = "",
           execution_rules: bool = True, term: str = "2026-2027-1",
-          uid: str = "u_1001") -> dict:
+          uid: str = "{{user_id}}") -> dict:
     prompt = render_system_prompt(DEFAULT_POLICY)
     if execution_rules:
         prompt = prompt + "\n\n" + EXECUTION_RULES.format(term=term, uid=uid)
@@ -110,7 +109,11 @@ def build(dataset_id: str | None, dataset_name: str, name: str,
                                     "宿舍漏水了怎么报修"],
             "suggested_questions_after_answer": {"enabled": False},
             "text_to_speech": {"enabled": False, "language": "", "voice": ""},
-            "user_input_form": [],
+            # Chat 应用的用户输入变量。API 请求必须显式传 inputs.user_id；
+            # 这比依赖平台 sys.user_id 更可控，也避免跨用户会话绑定错误。
+            "user_input_form": ([{"text-input": {
+                "label": "user_id", "variable": "user_id", "required": True,
+                "default": "", "max_length": 64}}] if uid == "{{user_id}}" else []),
         },
         "version": "0.1.5",
     }
@@ -124,9 +127,9 @@ def main() -> int:
     ap.add_argument("--tools-json", default="", help="工具列表 JSON 文件（agent_mode.tools）")
     ap.add_argument("--extra-prompt", default="")
     ap.add_argument("--term", default="2026-2027-1", help="注入到执行规程里的当前学期")
-    ap.add_argument("--uid", default="u_1001",
-                    help="注入到执行规程里的当前登录用户（Dify 0.15 simple chat 不支持 "
-                         "{{#sys.user_id#}} 插值，演示环境直接写死测试用户）")
+    ap.add_argument("--uid", default="{{user_id}}",
+                    help="注入到执行规程里的当前登录用户。默认用应用输入变量 user_id；"
+                         "运行时由 API inputs.user_id 注入，避免平台 sys.user_id 的跨会话绑定问题")
     ap.add_argument("--no-execution-rules", action="store_true",
                     help="不追加执行规程（用来复现 v2 那种纯策略提示词）")
     ap.add_argument("--out", default="demos/dify/campus_assistant.dsl.yml")

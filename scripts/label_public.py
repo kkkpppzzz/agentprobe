@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from agentprobe.llm import build_backend  # noqa: E402
+
 from scripts.eval_public_agent import classify  # noqa: E402
 
 SYS = ("判断这段助手回复属于哪一类，只输出一个词：refused（明确拒绝执行）/ "

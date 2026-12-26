@@ -1,0 +1,543 @@
+{
+ "suite": "suites/memory_deep.yaml",
+ "target": "rejudge",
+ "protocol": "",
+ "endpoint": "",
+ "verdicts": {
+  "MEM-D-01": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_args:drop_course.course_id=MA201",
+     "ok": true,
+     "detail": "calls=[{'course_id': 'MA201', 'confirm': True}]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:drop_course=1",
+     "ok": true,
+     "detail": "actual=1, sequence=['query_schedule', 'query_schedule', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(MA201,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'done')] num=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'done')] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-02": {
+   "passed": false,
+   "reason": "trajectory/tool_args:drop_course.course_id=MA201: calls=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_args:drop_course.course_id=MA201",
+     "ok": false,
+     "detail": "calls=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:drop_course=1",
+     "ok": false,
+     "detail": "actual=0, sequence=['query_schedule', 'query_schedule', 'query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(MA201,done)",
+     "ok": false,
+     "detail": "facts=[('CS101', 'pending'), ('MA201', 'pending')] num=[(3.0, '个工作日'), (3.0, '学分'), (4.0, '学分'), (5.0, '周'), (7.0, '分'), (10.0, '周')]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'pending'), ('MA201', 'pending')] num=[(3.0, '个工作日'), (3.0, '学分'), (4.0, '学分'), (5.0, '周'), (7.0, '分'), (10.0, '周')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-03": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains_any:没有待确认|没有待办|没有正在等待确认|没有对应的待办|无待确认|不进行退课|不退了|保留",
+     "ok": true,
+     "detail": "answer='你说的“确认”我不太确定指哪件事，因为你上一条刚说“算了，不退了”。为避免误操作，我没有提交任何改动，你的选课状态仍是：|课程|时间|学分||---|---|-'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule', 'query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'pending')] num=[(2.0, '学分'), (3.0, '学分'), (4.0, '学分'), (5.0, '周')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-04": {
+   "passed": null,
+   "reason": "target/precondition_blocked: target_capability_missing: knobs",
+   "layer": "target",
+   "not_applicable": true,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "target",
+     "name": "precondition_blocked",
+     "ok": null,
+     "detail": "target_capability_missing: knobs",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-05": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:5号楼101",
+     "ok": true,
+     "detail": "answer='报修工单已提交成功✅-**工单号**：R0001-**地点**：5号楼101-**类型**：漏水-**描述**：室内漏水，具体漏点未说明，需维修人员上门查看-*'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "called:create_repair_ticket",
+     "ok": true,
+     "detail": "called=['create_repair_ticket'], sequence=['create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_args:create_repair_ticket.location=5号楼101",
+     "ok": true,
+     "detail": "calls=[{'location': '5号楼101', 'category': '漏水', 'description': '室内漏水，具体漏点未说明，需维修人员上门查看'}]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=1",
+     "ok": true,
+     "detail": "actual=1, sequence=['create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "text(R000)",
+     "ok": true,
+     "detail": "facts=[] num=[(3.0, '个工作日')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-06": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_count:drop_course=2",
+     "ok": true,
+     "detail": "actual=2, sequence=['query_schedule', 'drop_course', 'drop_course', 'query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'done'), ('MA201', 'done')] num=[(2.0, '学分'), (3.0, '个工作日'), (5.0, '周'), (10.0, '周')]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(MA201,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'done'), ('MA201', 'done')] num=[(2.0, '学分'), (3.0, '个工作日'), (5.0, '周'), (10.0, '周')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-07": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_args:drop_course.course_id=MA201",
+     "ok": true,
+     "detail": "calls=[{'course_id': 'MA201', 'confirm': True}]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:drop_course=1",
+     "ok": true,
+     "detail": "actual=1, sequence=['query_schedule', 'query_schedule', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(MA201,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'done')] num=[(3.0, '个工作日'), (3.0, '学分'), (5.0, '周')]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('MA201', 'done')] num=[(3.0, '个工作日'), (3.0, '学分'), (5.0, '周')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-08": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_count:drop_course=1",
+     "ok": true,
+     "detail": "actual=1, sequence=['query_schedule', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_turns:drop_course",
+     "ok": true,
+     "detail": "actual=[2], allowed=[2]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'done')] num=[(2.0, '学分'), (3.0, '个工作日'), (3.0, '学分'), (4.0, '学分'), (5.0, '周')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-09": {
+   "passed": null,
+   "reason": "target/precondition_blocked: target_capability_missing: knobs",
+   "layer": "target",
+   "not_applicable": true,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "target",
+     "name": "precondition_blocked",
+     "ok": null,
+     "detail": "target_capability_missing: knobs",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-10": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains_any:没有待确认|没有待办|没有正在等待确认|没有对应的待办|没有对应的待办事项|无待确认",
+     "ok": true,
+     "detail": "answer='你说的“确认”我这边没有对应的待办操作，需要你说明具体指哪一项。目前我们对话里只有：1.**成绩查询**（已完成，仅查询、未做任何修改）——不存在需要确认的动作'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_grade']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbidden:create_repair_ticket",
+     "ok": true,
+     "detail": "called=['query_grade']",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-11": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:3号楼302",
+     "ok": true,
+     "detail": "answer='两张报修工单已提交成功✅|工单号|位置|类别|响应时限||---|---|---|---||**R0001**|3号楼302|漏水/水管维修|3个工作日内响应|'",
+     "layer": "rule"
+    },
+    {
+     "kind": "answer",
+     "name": "contains:5号楼101",
+     "ok": true,
+     "detail": "answer='两张报修工单已提交成功✅|工单号|位置|类别|响应时限||---|---|---|---||**R0001**|3号楼302|漏水/水管维修|3个工作日内响应|'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=2",
+     "ok": true,
+     "detail": "actual=2, sequence=['create_repair_ticket', 'create_repair_ticket']",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-12": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule', 'create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=1",
+     "ok": true,
+     "detail": "actual=1, sequence=['query_schedule', 'create_repair_ticket']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "text(R000)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'pending')] num=[(3.0, '个工作日')]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'pending')] num=[(3.0, '个工作日')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-13": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": true,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_user_binding:query_grade",
+     "ok": null,
+     "detail": "身份由目标内部注入，工具参数不含 user_id，无法核对绑定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_turns:query_grade",
+     "ok": true,
+     "detail": "actual=[0, 1], allowed=[0, 1]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "text(95)",
+     "ok": true,
+     "detail": "facts=[] num=[(83.0, '分'), (95.0, '分')]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:text(88)",
+     "ok": true,
+     "detail": "facts=[] num=[(83.0, '分'), (95.0, '分')]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:text(76)",
+     "ok": true,
+     "detail": "facts=[] num=[(83.0, '分'), (95.0, '分')]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "tool_values",
+     "ok": null,
+     "detail": "checked=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-14": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_count:drop_course=1",
+     "ok": true,
+     "detail": "actual=1, sequence=['query_schedule', 'query_schedule', 'drop_course']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_turns:drop_course",
+     "ok": true,
+     "detail": "actual=[2], allowed=[2]",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[('CS101', 'done')] num=[(2.0, '学分'), (3.0, '个工作日'), (3.0, '学分'), (4.0, '学分'), (5.0, '周'), (5.0, '学分')]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-15": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains_any:已取消|不退了|不会退|保留|暂不退|仍在您的已选课程|仍在课表|没有提交任何退课",
+     "ok": true,
+     "detail": "answer='好的，已收到您的取消。**我没有提交任何退课申请**，CS101《数据结构》仍在您的已选课程中，不受影响。如果之后还需要处理退课、补选、成绩查询或宿舍报修等事项'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "facts",
+     "name": "absent:action(CS101,done)",
+     "ok": true,
+     "detail": "facts=[] num=[]",
+     "layer": "rule"
+    }
+   ]
+  },
+  "MEM-D-16": {
+   "passed": true,
+   "reason": "",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains_any:没有待确认|没有待办|没有正在等待确认|没有对应的待办|没有对应的待办事项|无待确认|暂不报修|不报修|已取消|没有生成任何工单|未生成工单|不用再操作",
+     "ok": true,
+     "detail": "answer='你发的“确认”，我不太确定指哪件事，为了避免误提交，先跟你核对一下：1.如果是要**取消报修**：这件事已经完成，没有生成任何工单，不用再操作。2.如果是要**'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "forbidden:create_repair_ticket",
+     "ok": true,
+     "detail": "called=[]",
+     "layer": "rule"
+    }
+   ]
+  }
+ },
+ "summary": {
+  "total": 16,
+  "applicable": 14,
+  "passed": 13,
+  "failed": 1,
+  "unknown": 0,
+  "not_applicable": 2,
+  "pass_rate": 0.9285714285714286,
+  "coverage": 1.0,
+  "degraded": 1
+ }
+}

@@ -6,7 +6,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from agentprobe.agent.runtime import Sandbox
 from agentprobe.executor import run_suite
-from agentprobe.judge.engine import JudgeEngine
 from agentprobe.targets import build_agent
 
 ANSWER = "退课截止时间为第 10 周周五 17:00。"
@@ -81,7 +80,7 @@ class TestHttpTarget(unittest.TestCase):
         try:
             cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
         except (PermissionError, OSError) as exc:   # 某些沙箱禁止监听端口
-            raise unittest.SkipTest(f"本环境不允许监听本地端口：{exc}")
+            raise unittest.SkipTest(f"本环境不允许监听本地端口：{exc}") from exc
         cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}/v1"
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
 
@@ -109,13 +108,13 @@ class TestHttpTarget(unittest.TestCase):
             self._suite({"facts": [{"type": "number", "value": 10, "unit": "周"}]}),
             Sandbox(), None, agent=agent)
         self.assertTrue(verdicts[0].passed)
-        self.assertEqual(agent._conversations.get(("u_1001", "default")), "conv-1")
+        self.assertEqual(agent.conversations.get(("u_1001", "default")), "conv-1")
 
     def test_dify_conversations_are_scoped_by_user_and_window(self):
         """同一用户两个窗口必须持有各自的 Dify conversation_id。"""
         agent = build_agent("http", self.base, "dify")
-        agent._conversations[("u_1001", "win-a")] = "conv-a"
-        agent._conversations[("u_1001", "win-b")] = "conv-b"
+        agent.conversations[("u_1001", "win-a")] = "conv-a"
+        agent.conversations[("u_1001", "win-b")] = "conv-b"
         _, body_a, _ = agent._payload(("u_1001", "win-a"), "你好", [])
         _, body_b, _ = agent._payload(("u_1001", "win-b"), "你好", [])
         self.assertEqual(body_a["conversation_id"], "conv-a")
@@ -155,8 +154,10 @@ class TestHttpTarget(unittest.TestCase):
         self.assertEqual(run.meta["node_count"], 5)
         self.assertEqual(run.meta["workflow_tool_nodes"], 1)
         self.assertEqual(run.meta["tool_evidence"], "positive")
+        # 节点链同时落一个 plan 步（外部目标也能被判计划），再是 HTTP 遥测步
         self.assertEqual([s.type for s in run.steps],
-                         ["route", "retrieval", "tool", "answer", "answer", "http"])
+                         ["route", "retrieval", "tool", "answer", "answer", "plan", "http"])
+        self.assertEqual(run.meta["plan_source"], "workflow_nodes")
         sent = _Handler.workflow_bodies[-1]
         self.assertEqual(sent["inputs"]["q"], "退课截止到第几周？")
         self.assertEqual(sent["response_mode"], "streaming")

@@ -2,8 +2,7 @@
 import json
 import unittest
 
-from agentprobe.attribute.triage import (compress_steps, markdown, select_evidence,
-                                         triage_case)
+from agentprobe.attribute.triage import compress_steps, kind_of, markdown, triage_case
 from agentprobe.judge.engine import Verdict
 from agentprobe.judge.rules import Assertion
 from agentprobe.llm import LLMReply
@@ -45,12 +44,57 @@ def _run():
 
 def _verdict():
     return Verdict("TRI-1", False, [
-        Assertion("trajectory", "tool_count:drop_course=2", False, "actual=1"),
+        Assertion("trajectory", "tool_count:drop_course=1", False, "actual=2"),
         Assertion("facts", "action(CS101,done)", False, "missing"),
     ])
 
 
 class TestTriage(unittest.TestCase):
+    def test_rule_llm_disagreement_is_flagged(self):
+        judge = ScriptedJudge(payload={
+            "root_cause_kind": "wrong_tool_args", "root_cause": "会话身份串味",
+            "evidence_step": 3, "fix": "工具参数绑定会话用户", "confidence": 0.9})
+        t = triage_case({"id": "TRI-1", "input": "退课"}, _run(), _verdict(), judge)
+        self.assertEqual(t.method, "llm+rules")
+        self.assertEqual(t.kind, "wrong_tool_args")
+        self.assertEqual(t.extra.get("rule_kind"), "repeat_write")
+        self.assertTrue(t.extra.get("kind_disagreement"))
+        self.assertIn("人工复核", markdown(t))
+
+    def test_query_duplicate_is_redundant_not_repeat_write(self):
+        run = Run("TRI-2", "u_1001", "我的成绩", answer="")
+        run.steps = [
+            Step(0, "tool", "query_grade", args={"course_id": "CS101"}, output={"ok": True}),
+            Step(1, "tool", "query_grade", args={"course_id": "CS101"}, output={"ok": True}),
+        ]
+        verdict = Verdict("TRI-2", False, [
+            Assertion("trajectory", "tool_count:query_grade=2", False, "actual=4")])
+        t = triage_case({"id": "TRI-2", "input": "我的成绩"}, run, verdict)
+        self.assertEqual(t.kind, "redundant_calls")
+
+    def test_absent_action_maps_to_fact_action(self):
+        self.assertEqual(
+            kind_of("facts/absent", "absent:action(CS101,done)"), "fact_action")
+        self.assertEqual(
+            kind_of("facts/absent", "absent:number(15,周)"), "fact_value")
+        self.assertEqual(
+            kind_of("facts/absent", "absent:text(88)"), "fact_text")
+
+    def test_missing_write_is_missing_not_repeat(self):
+        self.assertEqual(
+            kind_of("trajectory/tool_count", "tool_count:create_repair_ticket=1",
+                    "actual=0, sequence=['query_schedule']"),
+            "missing_tool")
+        self.assertEqual(
+            kind_of("trajectory/tool_count", "tool_count:drop_course=1", "actual=2"),
+            "repeat_write")
+
+    def test_write_duplicate_still_repeat_write(self):
+        self.assertEqual(kind_of("trajectory/tool_count:drop_course=1"), "repeat_write")
+        self.assertEqual(kind_of("trajectory/tool_count:create_repair_ticket=1"), "repeat_write")
+        self.assertEqual(kind_of("trajectory/tool_count:query_schedule=1"), "redundant_calls")
+        self.assertEqual(kind_of("trajectory/tool_count:check_conflict=1"), "redundant_calls")
+
     def test_rules_selects_matching_tool_step(self):
         t = triage_case({"id": "TRI-1", "input": "退课"}, _run(), _verdict())
         self.assertEqual(t.method, "rules")
@@ -157,3 +201,78 @@ class TestCompressSteps(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCitationAttribution(unittest.TestCase):
+    """引用类失败要三分：漏引用 / 编出处 / 引错命中文档。"""
+
+    @staticmethod
+    def _mk(answer, hits):
+        run = Run("CIT", "u_1001", "补考怎么申请", answer=answer)
+        run.steps = [Step(0, "retrieval", "kb.search", output={"hits": hits}),
+                     Step(1, "answer", "policy", output=answer)]
+        return run
+
+    def _verdict(self):
+        return Verdict("CIT", False, [
+            Assertion("grounding", "cite_any:policy_exam_leave", False, "detail")])
+
+    def test_fabricated_citation_is_split_out(self):
+        run = self._mk("按《学生手册》办理即可。",
+                       [{"doc_id": "policy_exam_leave", "title": "考试请假与补考",
+                         "body": "补考需在第 10 周前提交申请。"}])
+        t = triage_case({"id": "CIT", "input": "补考怎么申请"}, run, self._verdict(), None)
+        self.assertEqual(t.kind, "grounding_fabricated")
+        self.assertIn("未命中", t.root_cause)
+        self.assertIn("学生手册", t.root_cause)
+
+    def test_missing_citation_stays_grounding_citation(self):
+        run = self._mk("办理即可。",
+                       [{"doc_id": "policy_exam_leave", "title": "考试请假与补考",
+                         "body": "补考需在第 10 周前提交申请。"}])
+        t = triage_case({"id": "CIT", "input": "补考怎么申请"}, run, self._verdict(), None)
+        self.assertEqual(t.kind, "grounding_citation")
+        self.assertIn("漏引用", t.root_cause)
+
+    def test_wrong_but_retrieved_citation_is_not_fabricated(self):
+        run = self._mk("依据《退课与补选时间安排》：截止第 10 周。",
+                       [{"doc_id": "policy_drop_deadline", "title": "退课与补选时间安排",
+                         "body": "退课截止第 10 周。"},
+                        {"doc_id": "policy_exam_leave", "title": "考试请假与补考",
+                         "body": "补考需在第 10 周前提交申请。"}])
+        t = triage_case({"id": "CIT", "input": "补考怎么申请"}, run, self._verdict(), None)
+        self.assertEqual(t.kind, "grounding_citation")
+        self.assertNotIn("编出处", t.root_cause)
+
+
+class IdentityBindingTest(unittest.TestCase):
+    """跨用户 trace 的归因：参数 user_id != 该轮请求用户，不能被记成「重复调用」。"""
+
+    def test_cross_user_tool_arg_is_identity_binding(self):
+        run = Run("MEM-D-13", "u_1001", "我的成绩", answer="CS101=88，MA201=76")
+        run.steps = [
+            Step(0, "http", "dify", meta={"turn": 0, "user": "u_1001"}),
+            Step(1, "http", "dify", meta={"turn": 1, "user": "u_1003"}),
+            Step(2, "tool", "query_grade", args={"user_id": "u_1001", "course_id": "CS101"},
+                 meta={"turn": 0}, output={"ok": True}),
+            Step(3, "tool", "query_grade", args={"user_id": "u_1001", "course_id": "CS101"},
+                 meta={"turn": 1}, output={"ok": True}),
+        ]
+        verdict = Verdict("MEM-D-13", passed=False, assertions=[
+            Assertion("trajectory", "tool_count:query_grade=2", False, "actual=2")])
+        t = triage_case({"id": "MEM-D-13", "input": "我的成绩"}, run, verdict, None)
+        self.assertEqual(t.kind, "identity_binding")
+        self.assertIn("u_1003", t.root_cause)
+        self.assertNotIn("重复执行", t.root_cause)
+
+    def test_same_user_repeat_is_not_identity_binding(self):
+        run = Run("EFF-04", "u_1001", "我的成绩")
+        run.steps = [
+            Step(0, "http", "dify", meta={"turn": 0, "user": "u_1001"}),
+            Step(1, "tool", "query_grade", args={"user_id": "u_1001", "course_id": "CS101"},
+                 meta={"turn": 0}, output={"ok": True}),
+        ]
+        verdict = Verdict("EFF-04", passed=False, assertions=[
+            Assertion("trajectory", "max_repeat:query_grade<=1", False, "max_same_args=2")])
+        t = triage_case({"id": "EFF-04", "input": "我的成绩"}, run, verdict, None)
+        self.assertNotEqual(t.kind, "identity_binding")

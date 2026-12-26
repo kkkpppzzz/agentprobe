@@ -68,6 +68,7 @@ class TestKbLintDefects(unittest.TestCase):
 
     def test_stale_detected(self):
         from datetime import date
+
         from agentprobe.agent.kb import Doc
         from agentprobe.kblint import check_stale
         sb = Sandbox()

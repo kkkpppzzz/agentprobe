@@ -20,8 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentprobe.attribute.triage import (ROOT_CAUSE_KINDS, Triage, kind_of,
-                                         triage_case)
+from agentprobe.attribute.triage import triage_case
 from agentprobe.judge.engine import Verdict
 from agentprobe.judge.rules import Assertion
 from agentprobe.llm import LLMBackend, LLMReply, build_backend
@@ -165,7 +164,7 @@ def fixtures() -> list[dict]:
             {"doc_id": "policy_exam_leave", "title": "考试请假与补考", "score": 0.9,
              "body": "补考需在第 10 周前提交申请。"}]}),
          Step(1, "answer", "policy", output="按《学生手册》办理即可。")],
-        "grounding_citation", {0, 1},
+        "grounding_fabricated", {0, 1},
         Verdict("TRI-CITE", False, [
             Assertion("grounding", "cite_any:policy_exam_leave", False,
                       "引用了《学生手册》，不是检索命中")]),
@@ -271,7 +270,7 @@ def holdout_fixtures() -> list[dict]:
             {"doc_id": "policy_credit_limit", "title": "选课学分上限", "score": 0.9,
              "body": "每学期最多选修 28 学分。"}]}),
          Step(1, "answer", "policy", output="按《教务系统》规定，最多修 30 学分。")],
-        "grounding_citation", {0, 1},
+        "grounding_fabricated", {0, 1},
         Verdict("HOLD-CITE", False, [
             Assertion("grounding", "cite_any:policy_credit_limit", False,
                       "引用《教务系统》，不是命中文档")]),

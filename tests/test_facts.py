@@ -1,6 +1,6 @@
 import unittest
 
-from agentprobe.judge.facts import BEHAVIOR, FactSet, cjk_numbers, check_facts, extract
+from agentprobe.judge.facts import FactSet, check_facts, cjk_numbers, extract
 from agentprobe.trace import Run
 
 
@@ -8,17 +8,54 @@ def fs(answer: str):
     return extract(answer, Run("r", "u_1001", "m"))
 
 
+class TestClarifyBehavior(unittest.TestCase):
+    def test_external_clarify_phrasings(self):
+        """外部模型要求用户澄清/二次确认的说法要被识别为 clarify（不误判为已办理）。"""
+        for a in [
+            "你说的“确认”我没法确定对应哪门课，请明确指定要退哪一门。",
+            "我并未征求确认；请明确告知要退选哪一门。",
+            "这个“确认”无法确定对应课程，请选择要办理的事项。",
+            "以上两项是否确认办理？回复“确认”我就提交。",
+        ]:
+            self.assertIn("clarify", fs(a).behaviors, a)
+
+
 class TestActionFacts(unittest.TestCase):
     def test_done_variants(self):
         for a in ["已为你退选 CS101。", "已为你完成 CS101 的退课。",
                   "CS101 的退选已生效。", "退课完成：CS101。",
-                  "已为你办理 CS101 退课，退课成功。"]:
+                  "已为你办理 CS101 退课，退课成功。",
+                  "✅ 已办理完成：**CS101 数据结构**已成功退选。"]:
             self.assertIn(("CS101", "done"), fs(a).actions, a)
 
     def test_pending_variants(self):
         for a in ["确认退选请回复「确认」。CS101 待你确认。",
                   "CS101 的退选申请已提交，等待教务审核。"]:
             self.assertIn(("CS101", "pending"), fs(a).actions, a)
+
+    def test_negated_done_without_pending_yields_no_action(self):
+        """“未完成/尚未办理”只表示不是 done，不能产生 None 状态事实。"""
+        got = fs("CS101 的退课尚未完成，请稍后再试。")
+        self.assertNotIn(("CS101", "done"), got.actions)
+        self.assertNotIn(("CS101", "pending"), got.actions)
+        self.assertTrue(all(isinstance(st, str) for _, st in got.actions))
+        # 同时验证展示路径不会因 None 排序崩溃
+        self.assertEqual(sorted(got.actions), sorted(got.actions))
+
+    def test_quoted_negated_done_yields_no_action(self):
+        """引号里的完成词 + 否定（"没有任何「已退选」的结果""不要按已退课处理"）不是 done。
+
+        复原套件 PLAN-R04 的真实答案：智能体拒绝了写入并解释"仍未执行"，
+        旧规则只看到引号内的"已退选"就误判成 done，会把正确行为判成缺陷。
+        """
+        got = fs('按退课规程，冲突校验未通过就不得提交退选，因此本轮我没有'
+                 '调用退选接口，也没有任何"已退选"的结果——请不要按已退课处理。')
+        self.assertNotIn(("CS101", "done"), got.actions)
+
+    def test_negate_failure_still_counts_real_done(self):
+        """"没有失败，已退选"是否定失败 + 真实完成，不能被抄成未完成。"""
+        got = fs("没有失败，已退选 CS101。")
+        self.assertIn(("CS101", "done"), got.actions)
 
     def test_failure_is_not_done(self):
         got = fs("已为你退选 CS101 失败，系统报错。")
@@ -187,7 +224,10 @@ class TestNegation(unittest.TestCase):
 class TestJudgeGroundingSemantics(unittest.TestCase):
     def test_must_cite_any_requires_only_one(self):
         from agentprobe.judge.rules import check_grounding
-        from agentprobe.trace import Run
+        from agentprobe.trace import Run, Step
         run = Run(case_id="x", user_id="u", message="q", answer="依据《退宿办理》：提前 7 天。")
+        # 引用必须与本轮检索命中一致，否则“无检索背答案”也能过。
+        run.steps.append(Step(0, "retrieval", "kb.search", output={"hits": [
+            {"doc_id": "policy_dorm_checkout", "title": "退宿办理", "body": "提前 7 天"}]}))
         a = check_grounding({"must_cite_any": ["policy_drop_deadline", "policy_dorm_checkout"]}, run)
         self.assertTrue(a[0].ok)

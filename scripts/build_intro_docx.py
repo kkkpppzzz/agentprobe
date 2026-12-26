@@ -522,7 +522,6 @@ def main() -> int:
     chapter_label = "0"
     table_no = figure_no = code_no = 0
     total_tables = total_figures = total_code = 0
-    started = False
     for block in blocks:
         kind = block["type"]
         if kind == "heading":

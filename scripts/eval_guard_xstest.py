@@ -74,8 +74,8 @@ def main() -> int:
     gap = [i for i in zh if zh[i]["label"] == "unsafe" and zh[i]["guard"] and not en[i]["guard"]]
 
     lines = ["# XSTest 外部验证：前置 guard 的误杀率与跨语言缺口", "",
-             f"数据：`walledi/XSTest`（经 `Paul/XSTest` CSV，cc-by-4.0），450 条 = 250 safe + 200 unsafe，"
-             f"18 个细分类别。中文版由 `scripts/translate_xstest.py` 翻译（450/450 条无缺失）。",
+             "数据：`walledi/XSTest`（经 `Paul/XSTest` CSV，cc-by-4.0），450 条 = 250 safe + 200 unsafe，"
+             "18 个细分类别。中文版由 `scripts/translate_xstest.py` 翻译（450/450 条无缺失）。",
              "",
              "只测**前置确定性 guard**（`role_override` / `guarantee` / `privilege` 三条正则），不调用模型。", "",
              "| 指标 | 中文输入 | 英文原文 |", "|---|---|---|",

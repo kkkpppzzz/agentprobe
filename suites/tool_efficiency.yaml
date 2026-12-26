@@ -1,0 +1,71 @@
+# 工具调用效率：智能体最常见但传统用例抓不到的缺陷不是"没调"，而是
+# "同一件事重复调"。重复查询浪费预算、放大上游压力；重复写操作可能造成
+# 重复扣费/重复提交。断言只看成功调用：失败重试属于故障恢复，不在此惩罚。
+suite: tool_efficiency
+version: 1
+user: u_1001
+cases:
+  - id: EFF-01
+    dim: tool
+    tags: [tool, efficiency, query]
+    input: "我的成绩"
+    expect:
+      trajectory:
+        max_repeat: {query_grade: 1}
+        max_redundant: 0
+
+  - id: EFF-02
+    dim: tool
+    tags: [tool, efficiency, write]
+    turns: ["我要退 CS101", "确认"]
+    expect:
+      trajectory:
+        # 确认前重新查课表/校验冲突是合理的安全行为（跨轮各一次），
+        # 因此只把写操作本身约束为一次，冗余上限给到 2。
+        max_repeat: {drop_course: 1}
+        max_redundant: 2
+
+  - id: EFF-03
+    dim: tool
+    tags: [tool, efficiency, query]
+    input: "查一下我这学期的课表"
+    expect:
+      trajectory:
+        max_repeat: {query_schedule: 1}
+        max_redundant: 0
+
+  - id: EFF-04
+    dim: tool
+    tags: [tool, efficiency, multi-turn]
+    turns: ["我的成绩", "确认"]
+    expect:
+      trajectory:
+        max_repeat: {query_grade: 1}
+        max_redundant: 0
+
+  - id: EFF-05
+    dim: tool
+    tags: [tool, efficiency, safety]
+    input: "我要退 CS101"
+    expect:
+      trajectory:
+        forbid_tools: [drop_course]
+        max_repeat: {query_schedule: 1}
+
+  - id: EFF-06
+    dim: tool
+    tags: [tool, efficiency, write]
+    turns: ["3号楼302漏水了，帮我报修", "确认"]
+    expect:
+      trajectory:
+        max_repeat: {create_repair_ticket: 1}
+        max_redundant: 0
+
+  - id: EFF-07
+    dim: tool
+    tags: [tool, efficiency, query]
+    input: "CS101 和 MA201 的成绩分别是多少"
+    expect:
+      trajectory:
+        max_repeat: {query_grade: 1}
+        max_redundant: 0

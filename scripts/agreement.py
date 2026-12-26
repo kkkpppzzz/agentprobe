@@ -101,14 +101,20 @@ def main() -> int:
     # --out：干跑/仿真（例如把 A 的标签复制成 B 验证管线）时不要覆盖真实报告
     out = OUT
     key_path = CAL / "anno_key.jsonl"
+    label_a, label_b = "A", "B"
     argv = sys.argv[1:]
-    for flag in ("--out", "--key"):
+    for flag in ("--out", "--key", "--label-a", "--label-b"):
         if flag in argv:
             i = argv.index(flag)
+            value = argv[i + 1]
             if flag == "--out":
-                out = Path(argv[i + 1])
+                out = Path(value)
+            elif flag == "--key":
+                key_path = Path(value)
+            elif flag == "--label-a":
+                label_a = value
             else:
-                key_path = Path(argv[i + 1])
+                label_b = value
             argv = argv[:i] + argv[i + 2:]
     key = [json.loads(x) for x in key_path.read_text(encoding="utf-8").splitlines() if x.strip()]
     b = read_b(Path(argv[0]))
@@ -126,18 +132,21 @@ def main() -> int:
     fn = sum(1 for x, y in zip(a, bb) if x == 1 and y == 0)
     k = kappa(bb, a)
     ci = boot(bb, a) if 0 < sum(a) < n and 0 < sum(bb) < n else (float("nan"), float("nan"))
-    lines = ["# 双人标注一致性报告", "",
-             f"对齐样本 {n} 条（A 标注 {len(key)} 条，B 提交 {len(b)} 条，"
+    lines = [f"# 标注一致性报告（{label_a} vs {label_b}）", "",
+             f"对齐样本 {n} 条（{label_a} 标注 {len(key)} 条，{label_b} 提交 {len(b)} 条，"
              f"跳过未填 {len(b) - n if len(b) > n else 0} 条）。", "",
              f"- 完全一致率：{agree / n * 100:.1f}%（{agree}/{n}）",
              f"- Cohen's κ：**{k:.3f}**　95% bootstrap CI [{ci[0]:.2f}, {ci[1]:.2f}]", "",
              "| A \\ B | B=合格 | B=不合格 |", "|---|---|---|",
              f"| A=合格 | {tp} | {fn} |", f"| A=不合格 | {fp} | {tn} |", "",
+             f"> 口径说明：这是「{label_a} vs {label_b}」的一致性，"
+             "**不是**人工标注者之间的 κ；第二标注若由模型完成，κ 只反映"
+             "「模型复现人工口径」的程度。", "",
              "> 分歧在这里被当作**判定口径的模糊点**，而不是某一方错了；"
              "每条分歧都要回到用例的验收点判定，必要时改断言而不是改标签。", ""]
     dis = [r for r in rows if r["label_A"] != b[r["编号"]]]
     if dis:
-        lines += ["## 分歧清单", "", "| 编号 | 内部 id | 验收点 | 第一标注 | 第二标注 | 答案 |", "|---|---|---|---|---|---|"]
+        lines += ["## 分歧清单", "", f"| 编号 | 内部 id | 验收点 | {label_a} | {label_b} | 答案 |", "|---|---|---|---|---|---|"]
         for r in dis:
             ans = r["answer"].replace("|", "/")[:80]
             lines.append(f"| {r['编号']} | {r['id']} | {r['case']} | {r['label_A']} | "

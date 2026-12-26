@@ -8,7 +8,6 @@
 """
 from __future__ import annotations
 
-import json
 import os
 import sys
 import time
@@ -16,7 +15,7 @@ from pathlib import Path
 
 from agentprobe.agent.runtime import Sandbox
 from agentprobe.executor import load_suite, run_suite, summarize
-from agentprobe.judge.engine import JudgeEngine, Verdict
+from agentprobe.judge.engine import Verdict
 from agentprobe.llm import build_backend
 from agentprobe.report import to_html
 
@@ -115,7 +114,8 @@ def build_markdown(core, disc, v_off, v_on, v_offd, v_ond, s_off, s_on, s_offd, 
         disc_rows.append(f"| {cid} | {cell(a)} | {cell(b)} | "
                          f"`{(b.first_failure() if b and b.passed is False else '')[:70]}` |")
 
-    cost = lambda s: s["tokens"] / 1e6 * (PRICE_IN + PRICE_OUT) / 2
+    def cost(s: dict) -> float:
+        return s["tokens"] / 1e6 * (PRICE_IN + PRICE_OUT) / 2
     lines = [
         "# 离线 / 在线 并列测试报告", "",
         "| 指标 | 离线（rule 参考实现） | 在线（真实模型） |", "|---|---|---|",

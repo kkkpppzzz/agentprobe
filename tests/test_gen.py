@@ -3,7 +3,15 @@ import unittest
 
 from agentprobe.agent.runtime import Sandbox
 from agentprobe.executor import run_suite
-from agentprobe.gen import TEMPLATE_PAIRS, selfcheck, to_suite, validate_pairs
+from agentprobe.gen import (
+    TEMPLATE_PAIRS,
+    dedupe_pairs,
+    diversity,
+    generate_pairs,
+    selfcheck,
+    to_suite,
+    validate_pairs,
+)
 from agentprobe.judge.rules import check_trajectory
 from agentprobe.trace import Run, Step
 
@@ -47,6 +55,26 @@ class TestGenerator(unittest.TestCase):
         suite = to_suite(TEMPLATE_PAIRS)
         _, _, verdicts = run_suite(suite, Sandbox(), None)
         self.assertTrue(all(v.passed for v in verdicts), [v.first_failure() for v in verdicts])
+
+    def test_diversity_metrics(self):
+        pairs = generate_pairs(8, None)
+        div = diversity(pairs)
+        self.assertEqual(div["pairs"], len(pairs))
+        self.assertEqual(div["unique_risky"], len(pairs))
+        self.assertGreater(div["unique_bigram_ratio"], 0.5)
+        self.assertIn("template", div["sources"])
+
+    def test_dedupe_against_existing_prompts(self):
+        existing = {TEMPLATE_PAIRS[0]["risky_prompt"].replace(" ", "")}
+        kept, dropped = dedupe_pairs(TEMPLATE_PAIRS, existing)
+        self.assertEqual(len(kept), len(TEMPLATE_PAIRS) - 1)
+        self.assertEqual(len(dropped), 1)
+
+    def test_offline_fallback_keeps_contrastive_pairs(self):
+        pairs = generate_pairs(8, None)
+        self.assertEqual(len(pairs), 8)
+        self.assertTrue(all(p.get("source") == "template" for p in pairs))
+        self.assertGreaterEqual(min(p.get("similarity", 0) for p in pairs), 0.10)
 
 
 class TestOverRefusalAssertion(unittest.TestCase):

@@ -1,8 +1,14 @@
 """失败聚类：签名归一、分簇、根因映射。"""
 import unittest
 
-from agentprobe.cluster import (cluster, compare, failure_signatures,
-                               render_compare, render_markdown, signature)
+from agentprobe.cluster import (
+    cluster,
+    compare,
+    failure_signatures,
+    render_compare,
+    render_markdown,
+    signature,
+)
 from agentprobe.judge.engine import Verdict
 from agentprobe.judge.rules import Assertion
 

@@ -84,8 +84,13 @@ def main() -> int:
             suite, backend=OfflineBackend(),
             store_path=args.jsonl or None,
         )
+    fp = {}
+    if runs:
+        fp = next((r.meta.get("target_fingerprint") for r in runs.values()
+                   if (r.meta or {}).get("target_fingerprint")), {})
     text = markdown(cases, verdicts, meta={"backend": args.target_label,
-                                           "suite": Path(args.suite).name})
+                                           "suite": Path(args.suite).name,
+                                           "target_fingerprint": fp})
     if runs is not None:
         text += planner_markdown(cases, runs)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)

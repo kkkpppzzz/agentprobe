@@ -42,9 +42,17 @@ class State:
             if faults:
                 self.world.faults.update({str(k): str(v) for k, v in faults.items()})
             self.calls: list[dict] = []
+            # 轮次指针由测试框架在每轮请求前设置，让服务端日志能回填到具体轮次。
+            self.turn = -1
+
+    def begin_turn(self, turn: int) -> None:
+        with self._lock:
+            self.turn = int(turn)
 
     def record(self, call: dict) -> None:
         with self._lock:
+            call = dict(call)
+            call["turn"] = self.turn
             self.calls.append(call)
 
 
@@ -69,6 +77,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path in ("/", "/healthz"):
             return self._json(200, {"ok": True, "tools": sorted(STATE.tools)})
+        if path == "/control/turn":
+            return self._json(200, {"ok": True, "turn": STATE.turn})
         if path == "/control/calls":
             with STATE._lock:
                 calls = list(STATE.calls)
@@ -83,6 +93,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = self.path.split("?")[0].strip("/")
+        if path in ("turn", "control/turn"):
+            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                payload = json.loads(self.rfile.read(length) or b"{}")
+            except json.JSONDecodeError:
+                payload = {}
+            turn = payload.get("turn", -1) if isinstance(payload, dict) else -1
+            STATE.begin_turn(turn)
+            return self._json(200, {"ok": True, "turn": STATE.turn})
         if path in ("reset", "control/reset"):
             length = int(self.headers.get("Content-Length") or 0)
             try:

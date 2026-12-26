@@ -6,7 +6,6 @@ import unittest
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
-from pathlib import Path
 
 from agentprobe.agent.runtime import CampusAssistant, Sandbox
 from agentprobe.judge.engine import JudgeEngine
@@ -25,7 +24,7 @@ class TestWebUi(unittest.TestCase):
             cls.srv = ThreadingHTTPServer(("127.0.0.1", 0),
                                           make_handler(assistant, engine, backend))
         except (PermissionError, OSError) as exc:  # 受限沙箱跳过
-            raise unittest.SkipTest(f"无法监听本地端口: {exc}")
+            raise unittest.SkipTest(f"无法监听本地端口: {exc}") from exc
         cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
         cls.thread = threading.Thread(target=cls.srv.serve_forever, daemon=True)
         cls.thread.start()
@@ -107,7 +106,8 @@ class TestWebUi(unittest.TestCase):
         self.assertTrue(all(f["cases"] for f in files))
 
     def test_trace_markdown_for_recorded_case(self):
-        from agentprobe.agent.runtime import CampusAssistant, Sandbox as SB
+        from agentprobe.agent.runtime import CampusAssistant
+        from agentprobe.agent.runtime import Sandbox as SB
         run = CampusAssistant(SB()).respond("u_1001", "退课截止到第几周？", case_id="TR-1")
         path = ROOT / "experiments" / f".webui_trace_{os.getpid()}.jsonl"
         try:

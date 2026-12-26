@@ -14,3 +14,39 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["agentprobe*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+src = ["agentprobe", "scripts", "tests"]
+
+[tool.ruff.lint]
+# 规则集：错误/未用、导入排序、pyupgrade、bugbear、简化、性能、RUF。
+# 不启用 flake8-annotations / D（中文注释风格与既有代码不一致，改造成本与收益不匹配）。
+# 基线与 flake8/pyflakes 对齐：语法错误、未用导入/变量、导入排序、pyupgrade、bugbear。
+# 不启用 SIM/C4/PERF/RUF 全量——它们大多是风格偏好，会淹没真正的缺陷信号。
+select = ["E4", "E7", "E9", "F", "W", "I", "UP", "B"]
+ignore = [
+  "E501",    # 行宽交给 formatter 判断，中文长句不强制断行
+  "RUF001",  # 中文全角标点在字符串里是内容，不是笔误
+  "RUF002",
+  "RUF003",
+  "UP045",   # Optional[X] -> X|None 会牵动大量类型注解，单独排期
+  "UP031",   # % 格式化仅出现在少量日志拼接里
+  "B905",    # zip(strict=...) 需要 Python 3.10+，本次不改运行时行为
+  "B009",    # getattr 常量属性是适配层的动态调用习惯
+  "B007",    # 循环变量未用（enumerate 占位）
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011", "RUF012"]
+"scripts/*" = ["RUF012"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true
+no_implicit_optional = true
+# 被测包整体纳入（61 个模块）；scripts/ 是一次性分析脚本，仍由自测覆盖。
+files = ["agentprobe"]

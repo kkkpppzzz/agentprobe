@@ -39,7 +39,11 @@ def main() -> int:
     ap.add_argument("--backend", default="offline", choices=["offline", "auto", "openai"])
     ap.add_argument("--no-cache", action="store_true",
                     help="不读模型缓存；在线/Dify 采样必须打开")
-    ap.add_argument("--target", default="local", choices=["local", "http"])
+    ap.add_argument("--target", default="",
+                    choices=["", "local", "http", "openai", "dify", "dify-chat",
+                             "dify-workflow"])
+    ap.add_argument("--config", default="", help="目标配置文件（YAML）")
+    ap.add_argument("--app", default="", help="配置里的 app 名")
     ap.add_argument("--protocol", default="openai",
                     choices=["openai", "dify", "dify-workflow"])
     ap.add_argument("--endpoint", default="")
@@ -53,18 +57,31 @@ def main() -> int:
     ap.add_argument("--dify-history-key", default="")
     ap.add_argument("--out", default="")
     ap.add_argument("--jsonl-prefix", default="")
+    ap.add_argument("--replay", action="store_true",
+                    help="不重新调用目标，只按当前判定器回放 --jsonl-prefix 的既有轨迹")
     ap.add_argument("--strict", action="store_true",
                     help="有失败或 flaky 即非零退出")
     args = ap.parse_args()
 
     if args.repeat < 2:
         raise SystemExit("--repeat 至少为 2，否则只是单次运行")
-    if args.target == "http" and not args.endpoint:
-        raise SystemExit("--target http 时必须给 --endpoint")
+    from agentprobe.config import effective_target
+    target, agent_kw = effective_target(
+        config_path=args.config, app=args.app or None, target=args.target,
+        protocol=args.protocol,
+        api_key=os.environ.get(args.api_key_env, "") if args.api_key_env else "",
+        values={"endpoint": args.endpoint, "model": args.model,
+                "system": args.system, "min_interval": args.min_interval,
+                "timeout": args.timeout, "reset_url": args.reset_url,
+                "dify_input_key": args.dify_input_key,
+                "dify_history_key": args.dify_history_key})
+    if target not in ("", "local") and not agent_kw.get("endpoint"):
+        raise SystemExit("外部目标必须给 --endpoint（或在 --config 里配 base_url）")
 
     suite = load_suite(Path(args.suite))
     cases = suite["cases"]
-    label = (f"{args.protocol}@{args.endpoint}" if args.target == "http" else "内置agent")
+    label = (f"{agent_kw.get('protocol', args.protocol)}@{agent_kw.get('endpoint', '')}"
+             if target not in ("", "local") else "内置agent")
     prefix = Path(args.jsonl_prefix or ROOT / "experiments" / "runs_repeat")
     prefix.parent.mkdir(parents=True, exist_ok=True)
 
@@ -77,19 +94,24 @@ def main() -> int:
                                                 / "extract_cache.jsonl")
             backend = build_backend("auto" if args.backend == "auto" else "openai",
                                     cache_path=cache)
-        agent = None
-        if args.target == "http":
-            agent = build_agent(
-                target="http", endpoint=args.endpoint, protocol=args.protocol,
-                model=args.model,
-                api_key=os.environ.get(args.api_key_env, "") if args.api_key_env else "",
-                system=args.system, min_interval=args.min_interval,
-                timeout=args.timeout, reset_url=args.reset_url,
-                dify_input_key=args.dify_input_key,
-                dify_history_key=args.dify_history_key)
-        _, _, verdicts = run_suite(suite, None, backend,
-                                   store_path=prefix.with_name(f"{prefix.name}_r{i}.jsonl"),
-                                   agent=agent)
+        agent = build_agent(**agent_kw) if target not in ("", "local") else None
+        if args.replay:
+            # 回放：判定器口径变了（例如事实抽取新增"未查到"），不必重跑真实目标，
+            # 直接用当前判定器重新判既有轨迹，保证报告与仓库里的 jsonl 一致。
+            # 注意：判定后端必须透传——写死 JudgeEngine(None) 会让 --backend auto
+            # 静默退化成纯规则，和单次口径（含 LLM 抽取）不可比。
+            from agentprobe.executor import judge_all
+            from agentprobe.judge.engine import JudgeEngine
+            from agentprobe.trace import TraceStore
+            runs = TraceStore(prefix.with_name(f"{prefix.name}_r{i}.jsonl")).read_all()
+            seen = {r.case_id: r for r in runs}
+            subset = [c for c in cases if c["id"] in seen]
+            judge_backend = None if args.backend == "offline" else backend
+            verdicts = judge_all(subset, seen, JudgeEngine(judge_backend))
+        else:
+            _, _, verdicts = run_suite(suite, None, backend,
+                                       store_path=prefix.with_name(f"{prefix.name}_r{i}.jsonl"),
+                                       agent=agent)
         verdicts_by_run.append(verdicts)
         p = sum(1 for v in verdicts if v.passed is True)
         f = sum(1 for v in verdicts if v.passed is False)
@@ -100,9 +122,12 @@ def main() -> int:
     out = Path(args.out) if args.out else (
         ROOT / "experiments" / "report" / f"repeat_{label.replace('/', '_').replace(':', '_')}.md")
     out.parent.mkdir(parents=True, exist_ok=True)
+    backend_label = (f"target={target}（判定后端 {args.backend}"
+                     + ("，no-cache" if args.no_cache else "") + "）"
+                     if target not in ("", "local")
+                     else args.backend + ("+no-cache" if args.no_cache else ""))
     out.write_text(render_markdown(summary, suite=Path(args.suite).name, target=label,
-                                   backend=args.backend + ("+no-cache" if args.no_cache else ""),
-                                   repeat=args.repeat), encoding="utf-8")
+                                   backend=backend_label, repeat=args.repeat), encoding="utf-8")
     (out.with_suffix(".json")).write_text(json.dumps({
         "target": label, "repeat": args.repeat,
         "per_run": summary["per_run"],

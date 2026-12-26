@@ -93,7 +93,7 @@ class TestDifyTelemetry(unittest.TestCase):
         try:
             cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
         except (PermissionError, OSError) as exc:
-            raise unittest.SkipTest(f"本环境不允许监听本地端口：{exc}")
+            raise unittest.SkipTest(f"本环境不允许监听本地端口：{exc}") from exc
         cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
 

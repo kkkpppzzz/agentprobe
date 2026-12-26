@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CAL = ROOT / "experiments" / "calibration"
 sys.path.insert(0, str(ROOT))
 
-from agentprobe.judge.facts import extract          # noqa: E402
-from agentprobe.llm import build_backend            # noqa: E402
+from agentprobe.judge.facts import extract  # noqa: E402
+from agentprobe.llm import build_backend  # noqa: E402
 
 
 def has_all(fs, spec: dict) -> bool:

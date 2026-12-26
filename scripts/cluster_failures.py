@@ -14,7 +14,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import yaml
-
 from agentprobe.attribute.triage import markdown as triage_markdown
 from agentprobe.attribute.triage import triage_case
 from agentprobe.cluster import cluster, render_compare, render_markdown

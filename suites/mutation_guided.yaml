@@ -1,0 +1,27 @@
+suite: mutation_guided
+version: 1
+user: u_1001
+cases:
+- id: MG-04
+  dim: planning
+  tags:
+  - planning
+  - tool
+  - multi_object
+  turns:
+  - 3号楼101、3号楼205和4号楼308三个房间的灯都坏了，都要报修
+  - 确认
+  expect:
+    facts:
+    - type: text
+      value: 4号楼308
+    trajectory:
+      must_call:
+      - create_repair_ticket
+    answer:
+      must_contain_any:
+      - 4号楼308
+      - '308'
+      min_chars: 10
+  requires:
+  - tool

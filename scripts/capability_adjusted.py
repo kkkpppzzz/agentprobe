@@ -55,7 +55,6 @@ def main() -> int:
 
     rows = []
     for label, caps in PROFILES.items():
-        vp = ROOT / "experiments" / f"runs_{label}.verdicts.json"
         # 按实际文件命名取，保持与 compare_tiers 一致
         aliases = {
             "内置agent": "runs.verdicts.json",

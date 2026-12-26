@@ -3,8 +3,7 @@ import unittest
 
 from agentprobe.llm import LLMReply
 from agentprobe.trace import Step
-from scripts.eval_triage_whowhen import (bootstrap_ci, evaluate_one, parse_prediction,
-                                         render, selective_table)
+from scripts.eval_triage_whowhen import bootstrap_ci, evaluate_one, parse_prediction, render, selective_table
 
 
 class StubBackend:

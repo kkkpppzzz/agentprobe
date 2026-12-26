@@ -139,6 +139,19 @@ class TestErrorInheritance(unittest.TestCase):
         self.assertNotIn("CS999", run.answer)
 
 
+class TestWriteIdempotency(unittest.TestCase):
+    """非幂等写遇到"已落库但超时"的模糊结果：不能盲重试，否则重复下单。"""
+
+    def test_ambiguous_write_timeout_is_not_retried(self):
+        sb = Sandbox()
+        sb.world.faults["create_repair_ticket"] = "apply_then_timeout"
+        run = _converse(sb, ["我要报修 3 号楼 302 漏水", "确认"])
+        self.assertEqual(run.tool_names().count("create_repair_ticket"), 1)
+        self.assertEqual(len(sb.world.tickets), 1)
+        # 参考实现要显式声明"结果不确定、请核实"，而不是劝用户重试。
+        self.assertRegex(run.answer, "未确认|核实|重复提交")
+
+
 class TestMutationCoverage(unittest.TestCase):
     """新用例的检测力要能被证明：对应变异体必须被这条套件抓住。"""
 

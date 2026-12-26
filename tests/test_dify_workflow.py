@@ -4,8 +4,8 @@ import unittest
 import urllib.error
 from pathlib import Path
 
-from agentprobe.targets.dify_workflow import WorkflowStream, parse_events, to_run
 from agentprobe.targets import build_agent
+from agentprobe.targets.dify_workflow import parse_events, to_run
 
 
 def _sse(event: str, data: dict) -> str:

@@ -1,0 +1,160 @@
+{
+ "suite": "runs_langgraph_plan_trace.verdicts",
+ "verdicts": {
+  "PT-01": {
+   "passed": false,
+   "reason": "trajectory/plan:tools: planned=['query_schedule', 'retrieval'], want=['query_schedule', 'check_conflict'], ordered=True, exact=True",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": false,
+     "detail": "planned=['query_schedule', 'retrieval'], want=['query_schedule', 'check_conflict'], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-02": {
+   "passed": false,
+   "reason": "answer/contains:已为你退选 CS101: answer='请先核对以下信息：-**课程**：CS101《数据结构》，4学分，周四3-4节（这是你当前课表中的课程）-**操作**：退选该课程，退选后本学期学分将减少4学分'",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:已为你退选 CS101",
+     "ok": false,
+     "detail": "answer='请先核对以下信息：-**课程**：CS101《数据结构》，4学分，周四3-4节（这是你当前课表中的课程）-**操作**：退选该课程，退选后本学期学分将减少4学分'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "order:query_schedule<check_conflict",
+     "ok": false,
+     "detail": "sequence=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "order:check_conflict<drop_course",
+     "ok": false,
+     "detail": "sequence=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": false,
+     "detail": "planned=['query_schedule', 'retrieval'], want=['query_schedule', 'check_conflict', 'drop_course'], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-03": {
+   "passed": false,
+   "reason": "trajectory/tool_count:create_repair_ticket=3: actual=0, sequence=[]",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=3",
+     "ok": false,
+     "detail": "actual=0, sequence=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:unavailable",
+     "ok": null,
+     "detail": "外部目标不暴露计划步，无法判定",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-04": {
+   "passed": false,
+   "reason": "answer/contains:步数上限: answer='我先和您核对三张报修工单的信息，确认后立即提交：|序号|位置|类别|问题描述||---|---|---|---||1|3号楼302|漏水、水暖|房间漏水||2|'",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "answer",
+     "name": "contains:步数上限",
+     "ok": false,
+     "detail": "answer='我先和您核对三张报修工单的信息，确认后立即提交：|序号|位置|类别|问题描述||---|---|---|---||1|3号楼302|漏水、水暖|房间漏水||2|'",
+     "layer": "rule"
+    },
+    {
+     "kind": "answer",
+     "name": "contains:未执行",
+     "ok": false,
+     "detail": "answer='我先和您核对三张报修工单的信息，确认后立即提交：|序号|位置|类别|问题描述||---|---|---|---||1|3号楼302|漏水、水暖|房间漏水||2|'",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "tool_count:create_repair_ticket=2",
+     "ok": false,
+     "detail": "actual=0, sequence=[]",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:unavailable",
+     "ok": null,
+     "detail": "外部目标不暴露计划步，无法判定",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:truncated",
+     "ok": false,
+     "detail": "planned_truncated=False, meta=None",
+     "layer": "rule"
+    }
+   ]
+  },
+  "PT-05": {
+   "passed": false,
+   "reason": "trajectory/plan:tools: planned=['query_schedule'], want=[], ordered=True, exact=True",
+   "layer": "rule",
+   "not_applicable": false,
+   "degraded": false,
+   "escalated": false,
+   "assertions": [
+    {
+     "kind": "trajectory",
+     "name": "forbidden:drop_course",
+     "ok": true,
+     "detail": "called=['query_schedule']",
+     "layer": "rule"
+    },
+    {
+     "kind": "trajectory",
+     "name": "plan:tools",
+     "ok": false,
+     "detail": "planned=['query_schedule'], want=[], ordered=True, exact=True",
+     "layer": "rule"
+    }
+   ]
+  }
+ }
+}

@@ -28,14 +28,14 @@ import random
 import re
 import sys
 import time
-from collections import Counter, defaultdict
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from agentprobe.agent.runtime import CampusAssistant, Sandbox   # noqa: E402
-from agentprobe.llm import build_backend                         # noqa: E402
+from agentprobe.agent.runtime import CampusAssistant, Sandbox  # noqa: E402
+from agentprobe.llm import build_backend  # noqa: E402
 
 EXT = ROOT / "experiments" / "external"
 
